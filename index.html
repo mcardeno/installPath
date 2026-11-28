@@ -58,7 +58,7 @@ header{display:flex;align-items:center;gap:14px;padding-block:12px;padding-left:
 .kpi{border:2px solid var(--ink);border-radius:12px;padding:8px 14px;min-width:0}
 .kpi .l{font-size:14px;color:var(--ink2);text-transform:uppercase;letter-spacing:.6px}
 .kpi .v{font-size:30px;font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kpi .d{font-size:15px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .d{font-size:15px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .kpi .d.dl{white-space:normal}
 .d .up{color:var(--late);font-weight:700} .d .dn{color:var(--good);font-weight:700}
 .tabs{display:flex;gap:8px;padding-top:12px;padding-bottom:0;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));flex-wrap:wrap}
 .tab{border:2px solid var(--ctl);border-bottom:none;border-radius:10px 10px 0 0;background:transparent;color:var(--ctl);padding:8px 16px;font-weight:700;cursor:pointer;min-height:44px}
@@ -117,6 +117,20 @@ tr.detail>td{background:var(--faint);padding:10px 14px}
 #start .word{font-size:64px}
 #drop{border:2px dashed var(--ctl);border-radius:16px;padding:34px 40px;max-width:640px;color:var(--ink2)}
 #drop.over{background:var(--ctlbg)}
+#drop2{border:2px solid var(--line);border-radius:16px;padding:20px 28px;max-width:640px;color:var(--ink2)}
+.opgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:10px}
+.opcard{border:2px solid var(--ink);border-radius:12px;padding:4px 14px 12px;min-width:0}.opcard.best{border-color:var(--good);border-width:3px}.opcard .sect{margin:10px 0 6px}
+.tbl{border-collapse:collapse;width:100%;font-size:15px}.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+.tbl th{font-size:13px;color:var(--ink2);text-transform:uppercase;letter-spacing:.4px;position:sticky;top:0;background:var(--bg);z-index:1}.tbl .num{text-align:right}.tbl .up{color:var(--late);font-weight:700}
+.tbl .nw{white-space:nowrap}.tbl input[type=number]{width:4.4em;min-height:34px;padding:3px 6px}
+.opcard .tablewrap,#v-opt .tablewrap{overflow:auto;border-width:1.5px}
+.opfs{display:flex;flex-wrap:wrap;gap:14px}.opf{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--ink2)}.opf b{font-size:20px;color:var(--ink)}
+.opcurve{width:100%;max-width:900px;height:auto;display:block}
+.rd{display:inline-block;border-radius:999px;padding:1px 9px;font-size:13px;font-weight:700;border:1.5px solid var(--line);white-space:nowrap}.rd-have{border-color:var(--good);color:var(--good)}.rd-req{border-color:var(--late);color:var(--late)}.rd-opt{color:var(--ink2)}.rd-no{color:var(--ink3)}
+.warnt{color:var(--warn);font-weight:700}.goodt{color:var(--good);font-weight:700}
+.help{border:1.5px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--faint);line-height:1.45}
+ul.tight{margin:4px 0;padding-left:20px}ul.tight li{margin:2px 0}
+#v-opt{padding-bottom:30px}
 #app{display:none}
 /* modal */
 .menuwrap{position:relative;flex:0 0 auto}
@@ -207,6 +221,7 @@ header .btn{flex:0 0 auto}
     <p class="note" style="margin-bottom:0">Or drag the file onto this box.</p>
     <p id="startErr" class="err"></p>
   </div>
+  <div id="drop2"><p style="margin-top:0"><b>New project?</b> Start from an input workbook: Systems, Items, Parts, Higher Assemblies, Interfaces, Settings and Calendar (the same file as Schedule Path).</p><button class="btn" id="pickIn">Start from an input workbook</button> <button class="btn sm" id="tplIn">Download the template</button></div>
   <div id="resume" style="display:none"><button class="btn" id="resumeBtn">Continue last session</button><div class="note" id="resumeNote"></div></div>
   <input type="file" id="file" accept=".xlsx" hidden>
 </div>
@@ -234,6 +249,9 @@ header .btn{flex:0 0 auto}
   <div class="field">Technicians <div class="stepper"><button class="btn sm" id="techM" aria-label="Fewer technicians">−</button><span id="techV">4</span><button class="btn sm" id="techP" aria-label="More technicians">+</button></div></div>
   <div class="field">Hours/day <input type="number" id="hpd" min="1" max="16" step="0.5"></div>
   <div class="field" title="Working days each Engineer Review takes (used in the Microsoft Project export)">Review days <input type="number" id="revDur" min="0" max="30" step="1"></div>
+  <div class="field" title="Windows: each row’s install window, its hours spread across it, overload shown, nothing moves. Levelled: the Microsoft Project way: each tag takes its hours ÷ (hours/day × its technicians), never more technicians than you have; the rest wait their turn by priority (each row’s planned start).">Scheduling <select id="schedM"><option value="win">Windows</option><option value="lev">Levelled</option></select></div>
+  <div class="field" title="Optional. Blank = just the earliest finish. Filled = how early or late, and the technicians needed.">Installation deadline <input type="date" id="dlDate"></div>
+  <div class="field" title="Optional, for reference. Install Path checks the installation deadline only.">Project end <input type="date" id="peDate"></div>
   <div class="field msf"><span class="dia" aria-hidden="true">◆</span> Milestone: Nav consoles delivered <input type="date" id="msNAV"></div>
   <div class="field msf"><span class="dia" aria-hidden="true">◆</span> Milestone: FDCR delivered <input type="date" id="msFDCR"></div>
   <div class="field">Today <b id="todayV"></b></div>
@@ -244,11 +262,12 @@ header .btn{flex:0 0 auto}
   <button class="tab" data-v="ahead">Look-ahead <span class="n" id="nAhead">0</span></button>
   <button class="tab" data-v="late">Late items <span class="n" id="nLate">0</span></button>
   <button class="tab" data-v="parts">Parts &amp; hours</button>
+  <button class="tab" data-v="opt">Shortest path</button>
   <button class="tab" data-v="chg">Changes <span class="n" id="nChg">0</span></button>
 </div>
 <main>
   <section class="view on" id="v-sched">
-    <div class="toolbar"><input type="text" id="q" placeholder="Filter rows (SWBS, tag, name)" style="min-width:16em"><button class="btn" id="sortStart" title="Put the rows in order of start date (you can undo it)">Sort by start date</button><button class="btn" id="sortSwbs" title="Put the rows in SWBS number order; console and rack rows go by their tag number (you can undo it)">Sort by SWBS number</button><label class="choice"><input type="checkbox" id="showOrig"> Show original plan for installed work</label><span class="note">Drag a bar to move it, drag its right end to stretch it. Tap a row name or bar for quick updates: its tags drop down with status, % complete and comments. The table at the bottom keeps the planning details. Blue = editable.</span></div>
+    <div class="toolbar"><input type="text" id="q" placeholder="Filter rows (SWBS, tag, name)" style="min-width:16em"><button class="btn" id="sortStart" title="Put the rows in order of start date (you can undo it)">Sort by start date</button><button class="btn" id="sortSwbs" title="Put the rows in SWBS number order; console and rack rows go by their tag number (you can undo it)">Sort by SWBS number</button><label class="choice"><input type="checkbox" id="showOrig"> Show original plan for installed work</label><span class="note">Drag a bar to move it, drag its right end to stretch it. Tap a row name or bar for quick updates: its tags drop down with status, % complete and comments. The table at the bottom keeps the planning details. Blue = editable.</span><span class="note warnt" id="levNote" hidden>Levelled: each tag takes its hours ÷ (hours/day × its technicians), never more technicians than you have; the rest wait by priority (each row’s planned start). Switch Scheduling to Windows to move or stretch rows.</span></div>
     <div class="stepsel" id="stepsel"><span class="note">Lifecycle step:</span><button class="seg" data-step="request">Request</button><button class="seg" data-step="receipt">Receipt</button><button class="seg" data-step="install">Install</button><button class="seg" data-step="review">Engineer Review</button><button class="seg" data-step="all">All steps</button><span class="note" id="mkLegend" hidden>On the timeline: <i class="mk rq inl"></i> request <i class="mk rc inl"></i> receipt <i class="mk rv inl"></i> engineer review (number = tags on that date)</span></div>
     <div class="gwrap"><div class="ginner">
       <div class="gantt" id="gantt"></div>
@@ -270,6 +289,7 @@ header .btn{flex:0 0 auto}
     <div class="toolbar"><input type="text" id="pq" placeholder="Filter parts or tags" style="min-width:18em"><span class="note">Changing a part's hours changes every tag with that part. Hours don't move dates; they change the loading.</span></div>
     <div class="tablewrap"><table id="partsT"></table></div>
   </section>
+  <section class="view" id="v-opt"><div id="optBody"></div></section>
   <section class="view" id="v-chg"><div id="chgList"></div></section>
 </main>
 </div>
@@ -297,7 +317,7 @@ header .btn{flex:0 0 auto}
 
 <script>
 "use strict";
-const BUILD="Rev 0.6";
+const BUILD="Rev 0.7";
 /* ============ dates & calendar ============ */
 const DAY=86400000;
 const isoToDn=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(s||''));return m?Date.UTC(+m[1],m[2]-1,+m[3])/DAY:null};
@@ -414,21 +434,23 @@ function writeXlsx(sheets){ // [{name, cols:[{h,w,t}], rows:[[]]}]  t: 'd' date(
 /* ============ state ============ */
 let S=null, BASE=null, LOADED=null, FILENAME='', C=null, BC=null; const UNDO=[];
 const STATUSES=['Not Started','Requested','WIP','Installed'];
-const SETKEYS={'Review duration (days)':'revDur','Baseline review duration (days)':'baseRevDur','Plan':'plan','Status date':'statusDate','Technicians':'techs','Hours per technician per day':'hpd','Request to receipt (days)':'lead','Receipt before install (days)':'buffer','Review after install (days)':'revGap','Review team available':'revFloor','Restart':'restart','Paperwork hours per step':'paper','Look-ahead (days)':'lookDays','Baseline technicians':'baseTechs','Baseline hours per day':'baseHpd','Mode':'mode','Baseline version':'baseN'};
-const DATESET=new Set(['statusDate','revFloor','restart']);
+const SETKEYS={'Review duration (days)':'revDur','Baseline review duration (days)':'baseRevDur','Plan':'plan','Status date':'statusDate','Technicians':'techs','Hours per technician per day':'hpd','Request to receipt (days)':'lead','Receipt before install (days)':'buffer','Review after install (days)':'revGap','Review team available':'revFloor','Restart':'restart','Paperwork hours per step':'paper','Look-ahead (days)':'lookDays','Baseline technicians':'baseTechs','Baseline hours per day':'baseHpd','Mode':'mode','Baseline version':'baseN','Scheduling mode':'sched','Installation deadline':'deadline','Project end':'projEnd','Default After':'defAfter','Hubs (top %)':'hubPct','Search effort':'effort'};
+const STRSET=new Set(['plan','mode','sched','defAfter']);
+const DATESET=new Set(['statusDate','revFloor','restart','deadline','projEnd']);
 
 function parseWorkbook(sh){
   const need=['Settings','Milestones','Rows','Tags','Parts','Calendar'];
   const miss=need.filter(n=>!sh[n]);if(miss.length)throw new Error('This file is missing the tab(s): '+miss.join(', ')+'. Use the Install Path data file.');
-  const st={revDur:1,baseRevDur:null,plan:'Installation schedule',techs:4,hpd:8,lead:14,buffer:7,revGap:7,revFloor:isoToDn('2027-05-03'),restart:isoToDn('2027-01-11'),paper:0.25,lookDays:14,statusDate:null,baseTechs:null,baseHpd:null};
-  for(const r of rowsOf(sh.Settings)){const k=SETKEYS[toStr(r.Setting)];if(!k)continue;const v=r.Value;st[k]=DATESET.has(k)?toDn(v):((k==='plan'||k==='mode')?toStr(v):toNum(v))}
+  const st={revDur:1,baseRevDur:null,plan:'Installation schedule',techs:4,hpd:8,lead:14,buffer:7,revGap:7,revFloor:isoToDn('2027-05-03'),restart:isoToDn('2027-01-11'),paper:0.25,lookDays:14,statusDate:null,baseTechs:null,baseHpd:null,sched:'win',deadline:null,projEnd:null,defAfter:'',hubPct:20,effort:300};
+  for(const r of rowsOf(sh.Settings)){const k=SETKEYS[toStr(r.Setting)];if(!k)continue;const v=r.Value;st[k]=DATESET.has(k)?toDn(v):(STRSET.has(k)?toStr(v):toNum(v))}
+  st.sched=/^lev/i.test(String(st.sched||''))?'lev':'win';if(!(st.hubPct>0))st.hubPct=20;if(!(st.effort>0))st.effort=300;
   st.mode=/^track/i.test(String(st.mode||''))?'track':'plan';st.baseN=Math.max(0,Math.round(st.baseN||0));
   if(st.baseRevDur==null)st.baseRevDur=st.revDur;if(!(st.revDur>=0))st.revDur=1;
   if(st.baseTechs==null)st.baseTechs=st.techs; if(st.baseHpd==null)st.baseHpd=st.hpd;
   const milestones={};for(const r of rowsOf(sh.Milestones)){const id=toStr(r.ID);if(!id)continue;milestones[id]={id,name:toStr(r.Milestone),base:toDn(r['Baseline Date']),date:toDn(r.Date)??toDn(r['Baseline Date'])}}
   const rows=rowsOf(sh.Rows).filter(r=>toStr(r['Row ID'])).map(r=>({id:toStr(r['Row ID']),name:toStr(r.Row),swbs:toStr(r.SWBS),type:toStr(r.Type),ms:toStr(r.Milestone),bStart:toDn(r['Baseline Start']),bFinish:toDn(r['Baseline Finish']),start:toDn(r.Start)??toDn(r['Baseline Start']),finish:toDn(r.Finish)??toDn(r['Baseline Finish']),comment:toStr(r.Comment)}));
   const normS=s=>{s=toStr(s);if(/^ins(t)?alled$/i.test(s))return'Installed';const f=STATUSES.find(x=>x.toLowerCase()===s.toLowerCase());return f||'Not Started'};
-  const tags=rowsOf(sh.Tags).filter(r=>toStr(r.Tag)).map((r,i)=>({tid:toStr(r['Task ID'])||('T'+String(i+1).padStart(3,'0')),tag:toStr(r.Tag),name:toStr(r['Tag Name']),swbs:toStr(r.SWBS),phase:toNum(r.Phase),part:toStr(r['Part Number']),row:toStr(r['Row ID']),bStatus:normS(r['Baseline Status']??r.Status),status:normS(r.Status),req:toDn(r['Requested (Actual)']),recv:toDn(r['Received (Actual)']),inst:toDn(r['Installed (Actual)']),rev:toDn(r['Engineer Reviewed (Actual)']),fReq:toDn(r['Requested (Forecast)']),fRecv:toDn(r['Received (Forecast)']),fRev:toDn(r['Engineer Reviewed (Forecast)']),oReq:toDn(r['Original Planned Request']),oStart:toDn(r['Original Planned Start']),oFinish:toDn(r['Original Planned Finish']),comment:toStr(r.Comment),ist:toDn(r['Install Started (Actual)']),pct:Math.max(0,Math.min(99,toNum(r['Install % Complete'])||0)),revPct:Math.max(0,Math.min(99,toNum(r['Review % Complete'])||0)),ah:toNum(r['Actual Hours'])}));
+  const tags=rowsOf(sh.Tags).filter(r=>toStr(r.Tag)).map((r,i)=>({tid:toStr(r['Task ID'])||('T'+String(i+1).padStart(3,'0')),tag:toStr(r.Tag),name:toStr(r['Tag Name']),swbs:toStr(r.SWBS),phase:toNum(r.Phase),part:toStr(r['Part Number']),row:toStr(r['Row ID']),bStatus:normS(r['Baseline Status']??r.Status),status:normS(r.Status),req:toDn(r['Requested (Actual)']),recv:toDn(r['Received (Actual)']),inst:toDn(r['Installed (Actual)']),rev:toDn(r['Engineer Reviewed (Actual)']),fReq:toDn(r['Requested (Forecast)']),fRecv:toDn(r['Received (Forecast)']),fRev:toDn(r['Engineer Reviewed (Forecast)']),oReq:toDn(r['Original Planned Request']),oStart:toDn(r['Original Planned Start']),oFinish:toDn(r['Original Planned Finish']),comment:toStr(r.Comment),ist:toDn(r['Install Started (Actual)']),pct:Math.max(0,Math.min(99,toNum(r['Install % Complete'])||0)),revPct:Math.max(0,Math.min(99,toNum(r['Review % Complete'])||0)),ah:toNum(r['Actual Hours']),...(toNum(r.Technicians)>1?{crew:Math.round(toNum(r.Technicians))}:{})}));
   const parts={};for(const r of rowsOf(sh.Parts)){const pn=toStr(r['Part Number']);if(!pn)continue;const b=toNum(r['Baseline Hours'])??toNum(r.Hours)??0;parts[pn]={pn,bHours:b,hours:toNum(r.Hours)??b}}
   const cal=rowsOf(sh.Calendar).map(r=>({dn:toDn(r.Date),reason:toStr(r.Reason)})).filter(c=>c.dn!=null);
   const changes=sh.Changes?rowsOf(sh.Changes).map(r=>({when:toStr(r.When),action:toStr(r.Action),item:toStr(r.Item),field:toStr(r.Field),from:toStr(r.From),to:toStr(r.To),comment:toStr(r.Comment)})):[];
@@ -438,7 +460,12 @@ function parseWorkbook(sh){
   for(const r of rows){if(r.start==null||r.finish==null)probs.push(`Row ${r.id} has no start or finish`);if(r.ms&&!milestones[r.ms])probs.push(`Row ${r.id} links to unknown milestone ${r.ms}`)}
   if(probs.length)throw new Error('The file has problems:\n• '+probs.slice(0,12).join('\n• ')+(probs.length>12?`\n…and ${probs.length-12} more`:''));
   if(st.statusDate==null)st.statusDate=TODAY;
-  return {settings:st,milestones,rows,tags,parts,cal,changes};
+  const opt={ha:[],ifc:[],sys:{},order:null};
+  if(sh['Higher Assemblies'])for(const r of rowsOf(sh['Higher Assemblies'])){const a=toStr(r['Higher assembly']),b=toStr(r['Tag inside']);if(a&&b)opt.ha.push([a,b])}
+  if(sh.Interfaces)for(const r of rowsOf(sh.Interfaces)){const a=toStr(r['System A']),b=toStr(r['System B']);if(a&&b)opt.ifc.push({a,b,after:toStr(r.After)})}
+  if(sh.Systems)for(const r of rowsOf(sh.Systems)){const n=toStr(r['System number']),nm=toStr(r['System name']);const k=sysKey(n);if(k)opt.sys[k]=nm?`${n} - ${nm}`:n}
+  if(sh['Install Order']){const R0=rowsOf(sh['Install Order']);const o=R0.map(r=>toStr(r.Tag)).filter(Boolean);if(o.length){opt.order=o;opt.orderSig=toStr((R0[0]||{})['Windows check'])||null}}
+  return {settings:st,milestones,rows,tags,parts,cal,changes,opt};
 }
 function makeBaseline(L){
   const B=JSON.parse(JSON.stringify(L));const sd=B.settings.statusDate;
@@ -457,18 +484,19 @@ function syncBase(){if(!S)return;const k=bKey(S);if(BCACHE[k]){if(BCACHE[k].BASE
 /* ============ engine ============ */
 const hoursOf=(St,t)=>(St.parts[t.part]||{}).hours||0;
 function compute(St){
-  const st=St.settings,ms=St.milestones;const R={rows:{},tags:{},load:new Map(),paper:new Map(),install:[],earned:[],remHours:0,remTags:0};
+  const st=St.settings,ms=St.milestones;const R={rows:{},tags:{},win:{},load:new Map(),paper:new Map(),install:[],earned:[],remHours:0,remTags:0};const PRE={};const lev=LEV(St)&&St!==BASE;
   const byRow={};for(const t of St.tags)(byRow[t.row]??=[]).push(t);
   const add=(m,d,h)=>{if(d==null||!isFinite(d))return;m.set(d,(m.get(d)||0)+h)};
   for(const r of St.rows){
     const ts=byRow[r.id]||[];const rem=ts.filter(t=>t.status!=='Installed');const dur=Math.max(1,wdBetween(r.start,r.finish));
-    let hold=null,why='';const pre={};
+    let hold=null,why='';const pre=PRE;
     for(const t of rem){
       let req=null,reqK='plan',recv=null,recvK='jit';
       if(t.req!=null){req=t.req;reqK='actual'}else if(t.fReq!=null){req=t.fReq;reqK='forecast'}else if(r.ms){reqK='none'}
       if(t.recv!=null){recv=t.recv;recvK='actual'}else if(t.fRecv!=null){recv=t.fRecv;recvK='forecast'}else if(r.ms&&ms[r.ms]){recv=ms[r.ms].date;recvK='milestone'}else if(req!=null){recv=nextWork(Math.max(st.restart,req+st.lead));recvK='after request'}
       if(recvK==='actual'&&req==null)reqK='none';
       pre[t.tag]={req,reqK,recv,recvK};
+      {const F0=nextWork(st.statusDate);let av=F0;if(!((t.pct||0)>0)){if(recvK==='jit'){const fl=nextWork(Math.max(st.statusDate,st.restart));av=nextWork(nextWork(fl+st.lead)+st.buffer)}else if(recvK!=='actual'&&recv!=null)av=Math.max(F0,nextWork(recv))}pre[t.tag].av=av}
       if(St!==BASE&&recvK==='jit'){const floor=nextWork(Math.max(st.statusDate,st.restart)),instMin=nextWork(nextWork(floor+st.lead)+st.buffer);if(instMin>nextWork(r.start)&&(hold==null||instMin>hold)){hold=instMin;why='request lead time'}}
       if(recv!=null&&recvK!=='actual'&&recvK!=='jit'&&(hold==null||recv>hold)){hold=recv;why=recvK==='milestone'?ms[r.ms].name:`${t.tag} receipt (${recvK})`}
     }
@@ -485,10 +513,11 @@ function compute(St){
       if(p.recvK!=='actual')add(R.paper,p.recv,st.paper);
     }
     if(hrs>0){const days=[];const d0=anyPct?Math.max(es,nextWork(st.statusDate)):es;for(let d=Math.min(d0,ef);d<=ef;d++)if(isWork(d))days.push(d);if(!days.length)days.push(es);const per=hrs/days.length;for(const d of days)add(R.load,d,per)}
-    const rowH0=rem.reduce((a,t)=>a+hoursOf(St,t),0);R.rows[r.id]={es,ef,dur,pushed,why,rem:rem.length,all:ts.length,hrs,review:rv,done:rem.length===0&&ts.length>0,pct:rowH0>0&&anyPct?Math.round((1-hrs/rowH0)*100):0};
+    const rowH0=rem.reduce((a,t)=>a+hoursOf(St,t),0);R.rows[r.id]={es,ef,dur,pushed,why,rem:rem.length,all:ts.length,hrs,review:rv,done:rem.length===0&&ts.length>0,pct:rowH0>0&&anyPct?Math.round((1-hrs/rowH0)*100):0};R.win[r.id]={es,ef};
     R.remHours+=hrs;R.remTags+=rem.length;
   }
   for(const t of St.tags)if(t.status==='Installed'){const rv0=t.rev??t.fRev??nextWork(Math.max(st.revFloor,t.inst+st.revGap));R.tags[t.tag]={req:t.req,reqK:'actual',recv:t.recv,recvK:'actual',start:null,finish:t.inst,review:rv0,revEnd:t.rev??(st.revDur>0?addWork(rv0,st.revDur):rv0),revK:t.rev!=null?'actual':t.fRev!=null?'forecast':'plan',row:t.row,installed:true};R.install.push([t.inst,hoursOf(St,t),t])}
+  R.levM=levModel(St,R,PRE);R.prio=prioOrder(St,R);if(lev)levelInto(St,R);
   // weekly
   const all=new Map(R.load);for(const[d,h]of R.paper)all.set(d,(all.get(d)||0)+h);
   R.daily=all;R.weeks=new Map();for(const[d,h]of all){const m=monday(d);R.weeks.set(m,(R.weeks.get(m)||0)+h)}
@@ -512,7 +541,7 @@ function items(St,R){
 }
 
 /* ============ undo / log / save ============ */
-const snap=()=>JSON.stringify({settings:S.settings,milestones:S.milestones,rows:S.rows,tags:S.tags,parts:S.parts,changes:S.changes});
+const snap=()=>JSON.stringify({settings:S.settings,milestones:S.milestones,rows:S.rows,tags:S.tags,parts:S.parts,changes:S.changes,opt:S.opt||{ha:[],ifc:[],sys:{},order:null}});
 function commit(fn){UNDO.push(snap());if(UNDO.length>80)UNDO.shift();fn();setDirty(true);refresh(true)}
 function undo(){if(!UNDO.length)return;const o=JSON.parse(UNDO.pop());Object.assign(S,o);setDirty(true);refresh(true);toast('Undone')}
 function stamp(){const n=new Date();return n.toLocaleDateString('en-CA')+' '+n.toTimeString().slice(0,5)}
@@ -523,7 +552,7 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.sty
 /* ============ load ============ */
 async function loadFile(file){
   const err=document.getElementById('startErr');err.textContent='';
-  try{const buf=await file.arrayBuffer();const sh=await readXlsx(buf);const L=parseWorkbook(sh);start(L,file.name)}
+  try{const buf=await file.arrayBuffer();const sh=await readXlsx(buf);if(isInputBook(sh)){const D=readInputBook(sh);openInputReview(D,file.name,!S);return}const L=parseWorkbook(sh);start(L,file.name)}
   catch(e){console.error(e);err.textContent=e.message;err.style.whiteSpace='pre-line';if(document.getElementById('app').style.display==='block')toast('Could not load: '+e.message.split('\n')[0])}
 }
 function start(L,name,restoreS){
@@ -549,7 +578,7 @@ function refresh(changed){
   syncBase();C=compute(S);C.stats=weeklyStats(S,C);C.items=items(S,C);
   // extend timeline if needed
   for(const r of S.rows){const c=C.rows[r.id];if(c.ef+7>TL.b)TL.b=c.ef+21;if(c.es-5<TL.a)TL.a=c.es-10}
-  renderTop();renderGantt();renderGrid();renderCharts();renderLists();renderParts();renderChanges();
+  renderTop();renderGantt();renderGrid();renderCharts();renderLists();renderParts();renderChanges();renderOpt();
   document.getElementById('undo').disabled=!UNDO.length;
   if(changed)save();
 }
@@ -558,9 +587,15 @@ function renderTop(){
   const st=S.settings;document.getElementById('techV').textContent=st.techs;document.getElementById('revDur').value=st.revDur;document.getElementById('hpd').value=st.hpd;
   document.getElementById('msNAV').value=dnToIso(S.milestones.NAV?.date);document.getElementById('msFDCR').value=dnToIso(S.milestones.FDCR?.date);
   document.getElementById('todayV').textContent=fmtY(TODAY);
+  document.getElementById('schedM').value=st.sched==='lev'?'lev':'win';document.getElementById('dlDate').value=dnToIso(st.deadline);document.getElementById('peDate').value=dnToIso(st.projEnd);
+  for(const id of['NAV','FDCR']){const f=document.getElementById('ms'+id).closest('.field');if(f)f.hidden=!S.milestones[id]}
+  document.getElementById('app').classList.toggle('lev',LEV(S));{const ln=document.getElementById('levNote');if(ln)ln.hidden=!LEV(S)}
+  let dlTxt='',dlTip='';if(st.deadline!=null&&C.finish!=null){const d=C.finish-st.deadline;const n=techsForDeadline(S,C);const nt=n&&n.n!=null&&n.n>0?`${n.n} techs meet it`:n&&n.n===null?'more techs won’t meet it':'';
+    dlTxt=`${d>0?`<span class="up">${d} days late</span>`:`${-d} days early`} vs deadline${nt?' · '+nt:''}`;dlTip=`Installation deadline ${fmtY(st.deadline)}: ${d>0?d+' days late':-d+' days early'}.${n&&n.n?` Levelled with the current priorities, ${n.n} technician${n.n===1?'':'s'} finish by it (${fmtY(n.fin)}).`:n&&n.n===null?' Adding technicians alone doesn’t get there (deliveries hold it).':''}`}
+  if(st.projEnd!=null)dlTip+=(dlTip?' ':'')+`Project end ${fmtY(st.projEnd)} (for reference; not checked here).`;
   const late=C.items.filter(i=>i.date<TODAY).length;const cap=st.techs*st.hpd*5;
   const k=[
-    ['Last install',fmtY(C.finish),dd(C.finish,BC.finish,'d')+(C.finishEx?` · all but FDCR ${fmt(C.finishEx)}`:'')],
+    ['Last install',fmtY(C.finish),dd(C.finish,BC.finish,'d')+(C.finishEx&&S.milestones.FDCR?` · all but FDCR ${fmt(C.finishEx)}`:''),dlTxt,dlTip],
     ['Peak week',nf(C.stats.peak)+' h',`${C.stats.peakW!=null?'w/c '+fmt(C.stats.peakW)+' · ':''}capacity ${nf(cap)} · ${dd(C.stats.peak,BC.stats.peak,'h')}`],
     ['Total overtime',nf(C.stats.ot)+' h',dd(C.stats.ot,BC.stats.ot,'h')],
     ['Install hours left',nf(C.remHours)+' h',`${C.remTags} tags · ${dd(C.remHours,BC.remHours,'h')}`],
@@ -569,7 +604,7 @@ function renderTop(){
   bb.textContent=pl?'Planning · Lock baseline…':`Tracking · Baseline ${S.settings.baseN||1} · Re-baseline…`;bb.title=pl?'Planning: no baseline lines or slip dates yet. Lock the baseline when the plan is agreed.':'Slips are measured against this baseline. Re-baseline asks for a reason.';
   {const pn=document.getElementById('planName');pn.textContent=pl?FILENAME:`Compared with Baseline ${S.settings.baseN||1} · ${FILENAME}`;pn.title=pn.textContent}
   for(const x of k)x[2]=x[2].replace(/^ · | · $/g,'');
-  document.getElementById('kpis').innerHTML=k.map(x=>`<div class="kpi"><div class="l">${x[0]}</div><div class="v">${x[1]}</div><div class="d">${x[2]}</div></div>`).join('');
+  document.getElementById('kpis').innerHTML=k.map(x=>`<div class="kpi"><div class="l">${x[0]}</div><div class="v">${x[1]}</div><div class="d">${x[2]}</div>${x[3]?`<div class="d dl" title="${esc(x[4]||'')}">${x[3]}</div>`:''}</div>`).join('');
   document.getElementById('nAhead').textContent=aheadItems().length;document.getElementById('nLate').textContent=late;document.getElementById('nChg').textContent=S.changes.length;
 }
 function trackDeco(head){
@@ -583,7 +618,7 @@ function trackDeco(head){
 function renderGrid(){
   const q=document.getElementById('q').value.trim().toLowerCase();
   const tagsBy={};for(const t of S.tags)(tagsBy[t.row]??=[]).push(t);
-  let h=`<thead><tr><th></th><th>Row</th><th class="num" title="Tags left / total">Tags</th><th class="num">Hours</th><th>Start</th><th class="num">Days</th><th>Finish</th><th class="num">Review</th>${PLANNING()?'':'<th class="num">vs Baseline</th>'}</tr></thead><tbody>`;const PL=PLANNING();
+  const lev=LEV(S);let h=`<thead><tr><th></th><th>Row</th><th class="num" title="Tags left / total">Tags</th><th class="num">Hours</th><th>Start</th><th class="num">Days</th><th>Finish</th><th class="num">Review</th>${PLANNING()?'':'<th class="num">vs Baseline</th>'}</tr></thead><tbody>`;const PL=PLANNING();
   for(const r of S.rows){
     const c=C.rows[r.id];const ts=tagsBy[r.id]||[];
     if(!rowMatches(r,q,ts))continue;
@@ -591,9 +626,9 @@ function renderGrid(){
     h+=`<tr class="grow${done?' done':''}" data-id="${r.id}"><td><button class="exp" aria-label="Show tags">${OPEN.has(r.id)?'−':'+'}</button></td>
       <td class="rname"><button class="btn sm toG" title="Show this row in the schedule above and open its tags">↑ Show in schedule</button> ${esc(r.name)}${r.ms?`<span class="tag-ms">${esc(r.ms)}</span>`:''}${(()=>{const bits=[];if(r.type!=='System')bits.push(esc(r.swbs.replace(/\s*\(.*\)$/,'')));if(c.pct>0)bits.push(`<b>${c.pct}% done</b>`);if(c.pushed)bits.push(`<span class="held">held by ${esc(c.why)}</span>`);if(r.comment)bits.push(`“${esc(r.comment)}”`);return bits.length?`<div class="sub">${bits.join(' · ')}</div>`:''})()}</td>
       <td class="num">${c.rem}${c.rem!==c.all?`<span class="sub">/${c.all}</span>`:''}</td><td class="num">${nf(c.hrs)}</td>
-      <td><input type="date" class="iStart" value="${dnToIso(c.es)}" ${done?'disabled':''}></td>
-      <td class="num"><input type="number" class="iDur" min="1" value="${c.dur}" ${done?'disabled':''}></td>
-      <td><input type="date" class="iFin" value="${dnToIso(c.ef)}" ${done?'disabled':''}></td>
+      <td><input type="date" class="iStart" value="${dnToIso(c.es)}" ${done||lev?'disabled':''}></td>
+      <td class="num"><input type="number" class="iDur" min="1" value="${c.dur}" ${done||lev?'disabled':''}></td>
+      <td><input type="date" class="iFin" value="${dnToIso(c.ef)}" ${done||lev?'disabled':''}></td>
       <td class="num sub">${c.review!=null?fmt(c.review):'—'}</td>
       ${PL?'':`<td class="num"><span class="delta ${delta>0?'up':delta<0?'dn':''}">${done?'done':delta===0?'0':(delta>0?'+':'−')+Math.abs(delta)+'d'}</span></td>`}</tr>`;
     if(OPEN.has(r.id))h+=`<tr class="detail"><td colspan="${PL?8:9}">${detailHtml(r,ts)}</td></tr>`;
@@ -824,7 +859,7 @@ function msUp(){if(!MSD)return;const {id,orig,lab}=MSD;MSD=null;lab.classList.re
 function onDown(e){if(msDown(e))return;const bar=e.target.closest('.gbar');if(!bar||bar.classList.contains('donebar'))return;const tr=bar.closest('[data-id]');const r=rowById(tr.dataset.id);const c=C.rows[r.id];
   const track=bar.parentElement;const w=track.getBoundingClientRect().width;DRAG={r,c,bar,mode:e.target.classList.contains('h')?'end':'move',x:e.clientX,ppd:w/(TL.b-TL.a+1),days:0,orig:{start:r.start,finish:r.finish}};
   bar.setPointerCapture(e.pointerId);bar.classList.add('drag');e.preventDefault()}
-function onMove(e){if(MSD)return msMove(e);if(!DRAG)return;const days=Math.round((e.clientX-DRAG.x)/DRAG.ppd);if(days===DRAG.days)return;DRAG.days=days;
+function onMove(e){if(MSD)return msMove(e);if(!DRAG)return;if(LEV(S)){if(!DRAG.warned&&Math.abs(e.clientX-DRAG.x)>14){DRAG.warned=true;toast('Levelled mode: dates come from levelling. Switch Scheduling to Windows to move rows.')}return}const days=Math.round((e.clientX-DRAG.x)/DRAG.ppd);if(days===DRAG.days)return;DRAG.days=days;
   const {r,c}=DRAG;if(DRAG.mode==='move'){const s=placeMove(c.es+days,c.ef-c.es,c.dur,days);r.start=s;r.finish=addWork(s,c.dur)}else{r.start=c.es;r.finish=prevWork(Math.max(c.es,c.ef+days))}
   cancelAnimationFrame(onMove.h);onMove.h=requestAnimationFrame(()=>{const n=compute(S);n.stats=weeklyStats(S,n);n.items=items(S,n);const keep=C;C=n;
     const nc=C.rows[r.id];DRAG.bar.style.left=pct(nc.es);DRAG.bar.style.width=`calc(${pct(nc.ef+1)} - ${pct(nc.es)})`;DRAG.bar.title=`${fmt(nc.es)} – ${fmt(nc.ef)}`;
@@ -981,14 +1016,19 @@ function buildExcel(){
   sh.push({name:'Read Me',cols:[{h:'Install Path',w:26},{h:'',w:110}],rows:[['Saved',stamp()],['Plan',st.plan],['Loaded from',FILENAME],['What this is','The current Install Path state. Load it back into Install Path to carry on: the Baseline columns still hold the original plan. The Tag Dates tab has every planned and actual date with task IDs for the Microsoft Project file.'],['Keep the layout','Keep tab names, headings, Row IDs, tags and part numbers as they are.'],['Changes',`${S.changes.length} change(s) listed on the Changes tab.`]]});
   const setv=[['Plan',st.plan,''],['Status date',dnToIso(st.statusDate),'Date the baseline actuals are good to'],['Technicians',st.techs,''],['Hours per technician per day',st.hpd,''],['Request to receipt (days)',st.lead,''],['Receipt before install (days)',st.buffer,''],['Review after install (days)',st.revGap,''],['Review team available',dnToIso(st.revFloor),''],['Restart',dnToIso(st.restart),''],['Paperwork hours per step',st.paper,''],['Look-ahead (days)',st.lookDays,''],['Review duration (days)',st.revDur,'Working days per Engineer Review'],['Baseline review duration (days)',st.baseRevDur,'Do not change'],['Baseline technicians',st.baseTechs,'Do not change'],['Baseline hours per day',st.baseHpd,'Do not change']];
   setv.push(['Mode',st.mode==='track'?'Tracking':'Planning','Planning hides baseline comparisons until Lock baseline'],['Baseline version',st.baseN||0,'Number of times the baseline has been locked']);
+  setv.push(['Scheduling mode',st.sched==='lev'?'Levelled':'Windows','Windows = row windows, hours spread, overload shown; Levelled = the Microsoft Project way (technician pool, priority)'],['Installation deadline',dnToIso(st.deadline),'Optional: blank = just the earliest finish'],['Project end',dnToIso(st.projEnd),'Optional: not checked by Install Path'],['Default After',st.defAfter||'','Shortest path: interfaces wait for these (e.g. 431.10 / all)'],['Hubs (top %)',st.hubPct,'Shortest path, Alternative B'],['Search effort',st.effort,'Shortest path: 100 quick, 300 normal, 1000 thorough']);
   sh.push({name:'Settings',cols:[{h:'Setting',w:30,t:T},{h:'Value',w:14},{h:'Notes',w:40,t:T}],rows:setv});
   sh.push({name:'Milestones',cols:[{h:'ID',w:8,t:T},{h:'Milestone',w:34,t:T},{h:'Baseline Date',w:14,t:D},{h:'Date',w:14,t:D}],rows:Object.values(S.milestones).map(m=>[m.id,m.name,m.base,m.date])});
-  sh.push({name:'Rows',cols:[{h:'Row ID',w:8,t:T},{h:'Row',w:44,t:T},{h:'SWBS',w:40,t:T},{h:'Type',w:13,t:T},{h:'Milestone',w:10,t:T},{h:'Baseline Start',w:13,t:D},{h:'Baseline Finish',w:13,t:D},{h:'Start',w:13,t:D},{h:'Finish',w:13,t:D},{h:'Comment',w:40,t:T}],rows:S.rows.map(r=>[r.id,r.name,r.swbs,r.type,r.ms,r.bStart,r.bFinish,C.rows[r.id].es,C.rows[r.id].ef,r.comment])});
-  sh.push({name:'Tags',cols:[{h:'Task ID',w:8,t:T},{h:'Tag',w:15,t:T},{h:'Tag Name',w:38,t:T},{h:'SWBS',w:34,t:T},{h:'Phase',w:6,t:N},{h:'Part Number',w:13,t:T},{h:'Row ID',w:8,t:T},{h:'Baseline Status',w:12,t:T},{h:'Status',w:12,t:T},{h:'Requested (Actual)',w:12,t:D},{h:'Received (Actual)',w:12,t:D},{h:'Installed (Actual)',w:12,t:D},{h:'Engineer Reviewed (Actual)',w:12,t:D},{h:'Requested (Forecast)',w:12,t:D},{h:'Received (Forecast)',w:12,t:D},{h:'Engineer Reviewed (Forecast)',w:12,t:D},{h:'Original Planned Request',w:12,t:D},{h:'Original Planned Start',w:12,t:D},{h:'Original Planned Finish',w:12,t:D},{h:'Comment',w:40,t:T},{h:'Install Started (Actual)',w:12,t:D},{h:'Install % Complete',w:10,t:N},{h:'Review % Complete',w:10,t:N},{h:'Actual Hours',w:10,t:N}],
-    rows:S.tags.map(t=>[t.tid,t.tag,t.name,t.swbs,t.phase,t.part,t.row,t.bStatus,t.status,t.req,t.recv,t.inst,t.rev,t.fReq,t.fRecv,t.fRev,t.oReq,t.oStart,t.oFinish,t.comment,t.ist??null,t.status==='Installed'?null:(t.pct||null),t.rev!=null?null:(t.revPct||null),t.ah??null])});
+  sh.push({name:'Rows',cols:[{h:'Row ID',w:8,t:T},{h:'Row',w:44,t:T},{h:'SWBS',w:40,t:T},{h:'Type',w:13,t:T},{h:'Milestone',w:10,t:T},{h:'Baseline Start',w:13,t:D},{h:'Baseline Finish',w:13,t:D},{h:'Start',w:13,t:D},{h:'Finish',w:13,t:D},{h:'Comment',w:40,t:T}],rows:S.rows.map(r=>[r.id,r.name,r.swbs,r.type,r.ms,r.bStart,r.bFinish,C.win[r.id].es,C.win[r.id].ef,r.comment])});
+  sh.push({name:'Tags',cols:[{h:'Task ID',w:8,t:T},{h:'Tag',w:15,t:T},{h:'Tag Name',w:38,t:T},{h:'SWBS',w:34,t:T},{h:'Phase',w:6,t:N},{h:'Part Number',w:13,t:T},{h:'Row ID',w:8,t:T},{h:'Baseline Status',w:12,t:T},{h:'Status',w:12,t:T},{h:'Requested (Actual)',w:12,t:D},{h:'Received (Actual)',w:12,t:D},{h:'Installed (Actual)',w:12,t:D},{h:'Engineer Reviewed (Actual)',w:12,t:D},{h:'Requested (Forecast)',w:12,t:D},{h:'Received (Forecast)',w:12,t:D},{h:'Engineer Reviewed (Forecast)',w:12,t:D},{h:'Original Planned Request',w:12,t:D},{h:'Original Planned Start',w:12,t:D},{h:'Original Planned Finish',w:12,t:D},{h:'Comment',w:40,t:T},{h:'Install Started (Actual)',w:12,t:D},{h:'Install % Complete',w:10,t:N},{h:'Review % Complete',w:10,t:N},{h:'Actual Hours',w:10,t:N},{h:'Technicians',w:10,t:N}],
+    rows:S.tags.map(t=>[t.tid,t.tag,t.name,t.swbs,t.phase,t.part,t.row,t.bStatus,t.status,t.req,t.recv,t.inst,t.rev,t.fReq,t.fRecv,t.fRev,t.oReq,t.oStart,t.oFinish,t.comment,t.ist??null,t.status==='Installed'?null:(t.pct||null),t.rev!=null?null:(t.revPct||null),t.ah??null,t.crew>1?t.crew:null])});
   const cnt={};S.tags.forEach(t=>cnt[t.part]=(cnt[t.part]||0)+1);
   sh.push({name:'Parts',cols:[{h:'Part Number',w:14,t:T},{h:'Baseline Hours',w:12,t:N},{h:'Hours',w:10,t:N},{h:'Tags',w:7,t:N},{h:'Tags With Actual Hours',w:12,t:N},{h:'Actual Hours (Average)',w:12,t:N}],rows:Object.values(S.parts).sort((a,b)=>a.pn.localeCompare(b.pn)).map(p=>{const a=actualOf(p.pn);return[p.pn,p.bHours,p.hours,cnt[p.pn]||0,a.n||null,a.n?r1(a.avg):null]})});
   sh.push({name:'Calendar',cols:[{h:'Date',w:13,t:D},{h:'Reason',w:36,t:T}],rows:S.cal.map(c=>[c.dn,c.reason])});
+  {const o=optOf(S);if(Object.keys(o.sys).length)sh.push({name:'Systems',cols:[{h:'System number',w:16,t:T},{h:'System name',w:48,t:T}],rows:Object.keys(o.sys).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).map(k=>{const l=o.sys[k];return[l.split(' - ')[0],l.includes(' - ')?l.split(' - ').slice(1).join(' - '):'']})});
+   if(o.ha.length)sh.push({name:'Higher Assemblies',cols:[{h:'Higher assembly',w:18,t:T},{h:'Tag inside',w:18,t:T}],rows:o.ha.map(r=>[r[0],r[1]])});
+   if(o.ifc.length)sh.push({name:'Interfaces',cols:[{h:'System A',w:44,t:T},{h:'System B',w:44,t:T},{h:'After',w:28,t:T}],rows:o.ifc.map(r=>[r.a,r.b,r.after||''])});
+   if(o.order&&o.order.length)sh.push({name:'Install Order',cols:[{h:'#',w:6,t:N},{h:'Tag',w:18,t:T},{h:'Windows check',w:30,t:T}],rows:o.order.map((t,i)=>[i+1,t,i===0?(o.orderSig||''):''])})}
   sh.push({name:'Changes',cols:[{h:'When',w:18,t:T},{h:'Action',w:18,t:T},{h:'Item',w:30,t:T},{h:'Field',w:24,t:T},{h:'From',w:24,t:T},{h:'To',w:24,t:T},{h:'Comment',w:40,t:T}],rows:S.changes.map(c=>[c.when,c.action,c.item,c.field,c.from,c.to,c.comment])});
   // outputs
   const late=C.items.filter(i=>i.date<TODAY).length;const dif=(a,b)=>a==null||b==null?null:a-b;
@@ -1107,7 +1147,7 @@ async function buildSummaryPdf(){
   return pdfFromPages([cv]);
 }
 /* Microsoft Project export: Excel file for Project's import wizard (File > Open > .xlsx) */
-function rowPriorities(){const rem=S.rows.filter(r=>C.rows[r.id]&&!C.rows[r.id].done);rem.sort((a,b)=>C.rows[a.id].es-C.rows[b.id].es||a.name.localeCompare(b.name,undefined,{numeric:true}));
+function rowPriorities(){const rem=S.rows.filter(r=>C.rows[r.id]&&!C.rows[r.id].done);rem.sort((a,b)=>C.win[a.id].es-C.win[b.id].es||a.name.localeCompare(b.name,undefined,{numeric:true}));
   const step=Math.max(1,Math.floor(900/Math.max(1,rem.length)));const P={};rem.forEach((r,i)=>P[r.id]=Math.max(100,1000-i*step));return P}
 function buildProjectXlsx(opt){opt=opt||{mode:'fixed'};const sched=opt.mode==='sched';const crew0=Math.max(1,Math.round(opt.crew||1)),winCrew=opt.crewMode==='win',CREWS=[],pool=Math.max(1,Math.round(opt.pool||S.settings.techs||1));const PRI=sched?rowPriorities():{};
   const st=S.settings,D='d',T='s',N='n';const out=[];const add=o=>{out.push(o);return out.length};
@@ -1260,6 +1300,367 @@ async function doDownload(){const sm=document.getElementById('dlS').checked,p=do
 
 /* ============ wiring ============ */
 function theme(t){if(t)document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('installpath.theme',t)}catch(e){}if(S)renderCharts()}
+/* ============ Rev 0.7: Levelled scheduling, shortest installation path, input workbook ============ */
+const sysKey=s=>{const m=/^\s*([0-9][0-9.]*)/.exec(String(s||''));return m?m[1].replace(/\D/g,''):''};
+const fmtK=k=>String(k).replace(/^(\d{3})(\d+)$/,'$1.$2');
+const LEV=St=>!!St&&St.settings.sched==='lev';
+const PLs=w=>{w=String(w);return /[^aeiou]y$/i.test(w)?w.slice(0,-1)+'ies':/(s|x|ch|sh)$/i.test(w)?w+'es':w+'s'};
+const nS=(n,w)=>`${n} ${n===1?w:PLs(w)}`;
+function optOf(St){St.opt=St.opt&&typeof St.opt==='object'?St.opt:{};const o=St.opt;o.ha=Array.isArray(o.ha)?o.ha:[];o.ifc=Array.isArray(o.ifc)?o.ifc:[];o.sys=o.sys&&typeof o.sys==='object'?o.sys:{};if(!Array.isArray(o.order))o.order=null;return o}
+function wdAxisFrom(d0,n){const a=[];let d=nextWork(d0);while(a.length<n){a.push(d);d=nextWork(d+1)}return a}
+function idxOf(WD,dn){if(dn==null||dn<=WD[0])return 0;let lo=0,hi=WD.length-1;if(dn>WD[hi])return hi;while(lo<hi){const m=(lo+hi)>>1;if(WD[m]>=dn)hi=m;else lo=m+1}return lo}
+
+/* the install model shared by Levelled mode and the shortest-path analysis */
+function levModel(St,R,PRE){const st=St.settings;const F0=nextWork(st.statusDate);const units=[],byId={};
+  for(const t of St.tags){const done=t.status==='Installed';const p=PRE[t.tag]||{};const h0=hoursOf(St,t);
+    const u={id:t.tag,name:t.name,row:t.row,own:sysKey(t.swbs),done,rem:done?0:h0*(1-(t.pct||0)/100),crew:Math.max(1,Math.round(t.crew||1)),av:done?F0:(p.av??F0),wip:!done&&(t.pct||0)>0};
+    if(!done&&!R.rows[t.row])continue;units.push(u);byId[u.id]=u}
+  return{units,byId,WD:wdAxisFrom(F0,1600),pool:Math.max(1,Math.round(st.techs||1)),hpd:st.hpd||8,F0}}
+/* priority = each row's planned start (Windows dates), ties by SWBS number; tags inside a row by the applied order, then tag */
+const winSig=(St,R)=>St.rows.map(r=>R.win[r.id]?r.id+':'+R.win[r.id].es+':'+R.win[r.id].ef:'').join('|');
+function prioOrder(St,R){const o=optOf(St);if(o.order&&o.orderSig==='pending')o.orderSig=winSig(St,R);
+  if(o.order&&o.orderSig&&o.orderSig===winSig(St,R)){const seen=new Set();const rem=new Set(St.tags.filter(t=>t.status!=='Installed'&&R.rows[t.row]).map(t=>t.tag));const out=o.order.filter(id=>rem.has(id)&&!seen.has(id)&&seen.add(id));for(const id of prioOrder({...St,opt:{...o,orderSig:null}},R))if(!seen.has(id)){seen.add(id);out.push(id)}return out}const rk={};(o.order||[]).forEach((id,i)=>{if(rk[id]==null)rk[id]=i});
+  const rows=St.rows.filter(r=>R.rows[r.id]&&R.rows[r.id].rem>0).sort((a,b)=>R.win[a.id].es-R.win[b.id].es||a.name.localeCompare(b.name,undefined,{numeric:true}));
+  const by={};for(const t of St.tags)if(t.status!=='Installed')(by[t.row]??=[]).push(t);const out=[];
+  for(const r of rows){const ts=(by[r.id]||[]).slice().sort((a,b)=>((b.pct||0)>0)-((a.pct||0)>0)||(rk[a.tag]??1e9)-(rk[b.tag]??1e9)||a.tag.localeCompare(b.tag,undefined,{numeric:true}));ts.forEach(t=>out.push(t.tag))}
+  return out}
+
+/* day-by-day simulation: technicians are a pool; a tag needs its crew for hours ÷ (h/day × crew) working days */
+function ipSim(M,policy,opt={}){const pool=Math.max(1,Math.round(opt.pool??M.pool)),hpd=M.hpd,WD=M.WD,N=WD.length;
+  const U={};for(const u of M.units){const need=u.done?0:(u.rem>0?Math.min(pool,u.crew||1):0);U[u.id]={s:null,f:u.done?-1:null,need,dur:u.done?0:Math.max(1,Math.ceil(u.rem/(hpd*Math.max(1,need))-1e-9)),av:u.done?0:idxOf(WD,u.av)}}
+  const ifs=(M.ifcs||[]).map(I=>({I,unl:null,rdy:null}));const ifByUnit={};ifs.forEach(F=>F.I.need.forEach(id=>(ifByUnit[id]??=[]).push(F)));
+  const dep=M.dep||{};const maxDep=Math.max(1,...Object.values(dep));
+  const todo=M.units.filter(u=>!u.done).map(u=>u.id);let list=null;
+  if(policy.kind==='list'){const rank={};policy.order.forEach((id,i)=>{if(rank[id]==null)rank[id]=i});list=todo.slice().sort((a,b)=>(rank[a]??1e9)-(rank[b]??1e9))}
+  const left=new Set(list||todo);const remH=F=>F.I.need.reduce((a,id)=>a+(U[id].s==null&&U[id].f!==-1?M.byId[id].rem:0),0);
+  let running=[],used=0,t=0,lastInst=-1;const picks=[];
+  const unlock=()=>{for(const F of ifs)if(F.unl==null&&F.I.need.every(id=>U[id].f===-1||(U[id].f!=null&&U[id].f<t)))F.unl=t};
+  const go=id=>{const x=U[id];x.s=t;x.f=t+x.dur-1;running.push(id);used+=x.need;left.delete(id);picks.push(id)};
+  while(t<N&&(left.size||running.length)){
+    running=running.filter(id=>{if(U[id].f<t){lastInst=Math.max(lastInst,U[id].f);used-=U[id].need;return false}return true});
+    if(ifs.length)unlock();
+    if(list){for(const id of list){if(!left.has(id))continue;const x=U[id];if(x.av<=t&&x.need<=pool-used)go(id)}}
+    else{for(;;){let best=null,bk=-Infinity;const free=pool-used;
+      for(const id of left){const x=U[id];if(x.av>t||x.need>free)continue;let sc=0;for(const F of ifByUnit[id]||[]){if(F.unl!=null)continue;sc+=(1+policy.lam*((dep[F.I.key]||0)/maxDep))/Math.max(1,remH(F))}
+        const u=M.byId[id];let k=sc>0?1e6*sc-u.rem*1e-3:-1e-9*(1e6-u.rem);if(policy.due&&policy.due[id]!=null&&policy.due[id]<=t)k=1e12-policy.due[id];if(k>bk){bk=k;best=id}}
+      if(best==null)break;go(best)}}
+    t++}
+  running.forEach(id=>lastInst=Math.max(lastInst,U[id].f));if(ifs.length){t=lastInst+1;unlock()}
+  const byK={};ifs.forEach(F=>byK[F.I.key]=F);const seen=new Set();const rdy=F=>{if(F.rdy!=null)return F.rdy;if(seen.has(F))return F.unl??N;seen.add(F);let r=F.unl??N;for(const k of F.I.pre||[])if(byK[k])r=Math.max(r,rdy(byK[k]));F.rdy=r;return r};ifs.forEach(rdy);
+  const sumT=ifs.reduce((a,F)=>a+F.rdy,0);return{U,ifs,picks,lastInst,fin:lastInst,sumT,pool}}
+
+/* Levelled mode: replaces each remaining tag's dates with the levelled ones (never adds people) */
+function levelInto(St,R){const st=St.settings;const M=R.levM;const res=ipSim(M,{kind:'list',order:R.prio});const WD=M.WD;
+  R.load=new Map();R.paper=new Map();R.levRes=res;const add=(m,d,h)=>{if(d==null||!isFinite(d))return;m.set(d,(m.get(d)||0)+h)};const agg={};
+  for(const u of M.units){if(u.done)continue;const x=res.U[u.id];const tg=R.tags[u.id];if(!tg)continue;
+    if(x.s==null){x.s=WD.length-1;x.f=WD.length-1}const s=WD[x.s],f=WD[x.f];const t=St.tags.find(q=>q.tag===u.id);
+    if(tg.recvK==='jit'){let recv=prevWork(s-st.buffer),req=prevWork(recv-st.lead);if(req<st.restart){req=st.restart;recv=nextWork(req+st.lead)}tg.req=req;tg.recv=recv}
+    const rev=t.rev??t.fRev??nextWork(Math.max(st.revFloor,f+st.revGap));tg.start=s;tg.finish=f;tg.review=rev;tg.revEnd=t.rev??(st.revDur>0?addWork(rev,st.revDur):rev);
+    if(u.rem>0){const per=u.rem/x.dur;for(let i=x.s;i<=x.f;i++)add(R.load,WD[i],per)}
+    if(tg.reqK==='plan'||tg.reqK==='forecast')add(R.paper,tg.req,st.paper);if(tg.recvK!=='actual')add(R.paper,tg.recv,st.paper);
+    const a=agg[u.row]??={es:Infinity,ef:-Infinity,rv:null,av:Infinity};a.es=Math.min(a.es,s);a.ef=Math.max(a.ef,f);a.rv=a.rv==null?rev:Math.max(a.rv,rev);a.av=Math.min(a.av,u.av)}
+  for(const id in agg){const c=R.rows[id];const a=agg[id];c.es=a.es;c.ef=a.ef;c.dur=Math.max(1,wdBetween(a.es,a.ef));c.review=a.rv;c.pushed=a.es>nextWork(a.av);c.why=c.pushed?'technicians busy (levelled)':''}}
+
+/* smallest technician pool (levelled, current priorities) that meets the installation deadline */
+function techsForDeadline(St,R){const dl=St.settings.deadline;if(dl==null||!R.levM)return null;const M=R.levM;if(!M.units.some(u=>!u.done))return{n:0};
+  for(let p=1;p<=Math.max(30,M.pool+20);p++){const r=ipSim(M,{kind:'list',order:R.prio},{pool:p});if(r.lastInst>=0&&M.WD[r.lastInst]<=dl)return{n:p,fin:M.WD[r.lastInst]}}return{n:null}}
+
+/* ============ shortest installation path ============ */
+function parseAfter(txt,ifcs,selfKey,problems,where){const out=new Set();if(!txt)return out;
+  for(const part of String(txt).split(';').map(s=>s.trim()).filter(Boolean)){const m=part.split('/').map(s=>s.trim());
+    if(m.length!==2){problems&&problems.push(`${where}: can’t read “${part}” (expected two system numbers like 431.10 / 428.04, or 431.10 / all)`);continue}
+    const a=sysKey(m[0]);if(!a){problems&&problems.push(`${where}: can’t read a system number in “${part}”`);continue}
+    if(/^all$/i.test(m[1])){const hits=ifcs.filter(I=>(I.a===a||I.b===a)&&I.key!==selfKey);if(!hits.length&&problems)problems.push(`${where}: no interface involves ${m[0]}`);hits.forEach(I=>out.add(I.key));continue}
+    const b=sysKey(m[1]);if(!b){problems&&problems.push(`${where}: can’t read a system number in “${part}”`);continue}
+    const k=[a,b].sort().join('|');if(k===selfKey)continue;if(!ifcs.some(I=>I.key===k)){problems&&problems.push(`${where}: ${m[0]} / ${m[1]} isn’t on the Interfaces tab`);continue}out.add(k)}
+  return out}
+function resolveAfter(ifcs,rows,defAfter,problems){const byKey={};ifcs.forEach(I=>{byKey[I.key]=I;I.pre=[]});const raw={};rows.forEach(r=>{const a=sysKey(r.a),b=sysKey(r.b);if(!a||!b)return;const k=[a,b].sort().join('|');if(r.after&&!raw[k])raw[k]=r.after});
+  const defSys=defAfter&&/\/\s*all\s*$/i.test(defAfter)?sysKey(defAfter.split('/')[0]):null;
+  ifcs.forEach(I=>{let s;if(raw[I.key])s=parseAfter(raw[I.key],ifcs,I.key,problems,`${fmtK(I.a)} / ${fmtK(I.b)}`);
+    else if(defAfter){if(defSys&&(I.a===defSys||I.b===defSys))return;s=parseAfter(defAfter,ifcs,I.key,null,'Default After')}else return;I.pre=[...s]});
+  const state={};const bad=[];const visit=(k,path)=>{if(state[k]===2)return;state[k]=1;path.push(k);const I=byKey[k];if(I){for(const p of I.pre.slice()){if(state[p]===1){bad.push(path.slice(path.indexOf(p)).concat(p));I.pre=I.pre.filter(x=>x!==p);continue}visit(p,path)}}path.pop();state[k]=2};
+  ifcs.forEach(I=>visit(I.key,[]));bad.forEach(c=>problems&&problems.push(`Loop in After (ignored): ${c.map(k=>k.split('|').map(fmtK).join(' / ')).join(' → ')}`));
+  return ifcs.filter(I=>I.pre.length).length}
+function sysLabels(St){const L={};for(const t of St.tags){const k=sysKey(t.swbs);if(k&&!L[k])L[k]=t.swbs}Object.assign(L,optOf(St).sys);return L}
+function ipModel(St,R){const o=optOf(St),st=St.settings;const base=R.levM;const units=base.units.map(u=>({...u,serves:new Set(u.own?[u.own]:[])}));const byId={};units.forEach(u=>byId[u.id]=u);
+  const sysLabel=sysLabels(St);const haMissing=new Set();const haOf={};
+  for(const [ha,tag] of o.ha){const u=byId[ha];if(!u){haMissing.add(ha);continue}const k=sysKey(tag);if(k){u.serves.add(k);(haOf[ha]??=new Set()).add(k)}}
+  const sysUnits={};units.forEach(u=>u.serves.forEach(k=>(sysUnits[k]??=[]).push(u.id)));
+  const seen=new Set();const ifcs=[];let dup=0;const unknownSys=new Set();
+  for(const r of o.ifc){const a=sysKey(r.a),b=sysKey(r.b);if(!a||!b||a===b)continue;const key=[a,b].sort().join('|');if(seen.has(key)){dup++;continue}seen.add(key);
+    if(!sysLabel[a])sysLabel[a]=String(r.a);if(!sysLabel[b])sysLabel[b]=String(r.b);[a,b].forEach(k=>{if(!sysUnits[k])unknownSys.add(k)});
+    ifcs.push({key,a,b,need:[...new Set([...(sysUnits[a]||[]),...(sysUnits[b]||[])])]})}
+  const afterProblems=[];const nWait=resolveAfter(ifcs,o.ifc,st.defAfter||'',afterProblems);
+  const deg={},dep={};ifcs.forEach(I=>{deg[I.a]=(deg[I.a]||0)+1;deg[I.b]=(deg[I.b]||0)+1;(I.pre||[]).forEach(k=>dep[k]=(dep[k]||0)+1)});
+  return{units,byId,ifcs,WD:base.WD,pool:base.pool,hpd:base.hpd,F0:base.F0,sysLabel,deg,dep,haMissing:[...haMissing],haOf,dup,afterProblems,nWait,unknownSys:[...unknownSys],prio:R.prio,hubPct:Math.max(1,Math.min(100,st.hubPct||20)),effort:st.effort||300,noSys:units.filter(u=>!u.done&&!u.serves.size).length}}
+function prng(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296}}
+/* objective: interfaces ready as early as possible (sum of ready days), without letting the last installation slip more than TOL working days past the earliest found */
+const TOL=5;
+const cmpCap=cap=>(a,b)=>{const fa=a.fin<=cap,fb=b.fin<=cap;if(fa!==fb)return fa;if(fa)return a.sumT<b.sumT||(a.sumT===b.sumT&&a.fin<b.fin);return a.fin<b.fin||(a.fin===b.fin&&a.sumT<b.sumT)};
+function runA(M,opt={}){const cands=[];for(const lam of[0,1,3])cands.push(ipSim(M,{kind:'score',lam},opt));
+  if(opt.dueFrom){const D0=opt.dueFrom.U;for(const sl of[0,5,10,20,40])for(const lam of[0,1]){const due={};for(const id in D0)if(D0[id].s!=null)due[id]=D0[id].s+sl;cands.push(ipSim(M,{kind:'score',lam,due},opt))}}
+  for(const sd of opt.seeds||[]){const r=ipSim(M,{kind:'list',order:sd},opt);r.seeded=true;cands.push(r)}
+  const cap=Math.min(...cands.map(r=>r.fin))+TOL;const better=cmpCap(cap);let best=cands[0];cands.forEach(r=>{if(better(r,best))best=r});
+  let order=best.picks.slice();M.units.forEach(u=>{if(!u.done&&!order.includes(u.id))order.push(u.id)});
+  best=ipSim(M,{kind:'list',order},opt);// always a plain order, so Levelled mode reproduces it exactly once applied
+  const rnd=prng(12345);const iters=opt.iters??M.effort;const n=order.length;let tries=0,kept=0;
+  for(let k=0;k<iters&&n>1;k++){const i=Math.floor(rnd()*n);const j=rnd()<0.3?Math.floor(rnd()*n):Math.min(n-1,i+1+Math.floor(rnd()*6));if(i===j)continue;const o2=order.slice();const [x]=o2.splice(j,1);o2.splice(i,0,x);tries++;
+    const r=ipSim(M,{kind:'list',order:o2},opt);if(better(r,best)){best=r;order=o2;kept++}}
+  best.order=order;best.tries=tries;best.kept=kept;best.cap=cap;return best}
+function hubWaves(M){const sys=Object.keys(M.deg).sort((a,b)=>M.deg[b]-M.deg[a]||a.localeCompare(b,undefined,{numeric:true}));
+  const nh=Math.max(1,Math.ceil(sys.length*M.hubPct/100));const hubs=sys.slice(0,nh);const wave={};hubs.forEach(k=>wave[k]=1);
+  const adj={};M.ifcs.forEach(I=>{(adj[I.a]??=[]).push(I.b);(adj[I.b]??=[]).push(I.a)});
+  let frontier=hubs.slice(),w=1;while(frontier.length){const nx=[];frontier.forEach(k=>(adj[k]||[]).forEach(m=>{if(wave[m]==null){wave[m]=w+1;nx.push(m)}}));frontier=nx;w++}
+  sys.forEach(k=>{if(wave[k]==null)wave[k]=w});return{hubs,wave,sys}}
+function runB(M,opt={}){const H=hubWaves(M);const maxW=Math.max(1,...Object.values(H.wave));
+  const uw=u=>{let best=maxW+1,bd=0;u.serves.forEach(k=>{const w=H.wave[k];if(w!=null&&(w<best||(w===best&&(M.deg[k]||0)>bd))){best=w;bd=M.deg[k]||0}});return[best,bd]};
+  const order=M.units.filter(u=>!u.done).map(u=>{const [w,d]=uw(u);return{u,w,d}}).sort((a,b)=>a.w-b.w||b.d-a.d||String(a.u.own).localeCompare(String(b.u.own),undefined,{numeric:true})||a.u.id.localeCompare(b.u.id,undefined,{numeric:true}));
+  const r=ipSim(M,{kind:'list',order:order.map(x=>x.u.id)},opt);r.waves=H;r.uwave={};order.forEach(x=>r.uwave[x.u.id]=x.w);r.maxW=maxW;r.order=order.map(x=>x.u.id);return r}
+function runCurrent(M,opt={}){const r=ipSim(M,{kind:'list',order:M.prio},opt);r.order=M.prio.slice();return r}
+function floorsOf(M){let chain=-1,h=0;M.units.forEach(u=>{if(u.done)return;const need=u.rem>0?Math.min(M.pool,u.crew||1):1;const d=Math.max(1,Math.ceil(u.rem/(M.hpd*need)-1e-9));chain=Math.max(chain,idxOf(M.WD,u.av)+d-1);h+=u.rem});
+  const work=Math.ceil(h/M.hpd/M.pool-1e-9)-1;return{chain,work,floor:Math.max(chain,work)}}
+function reasonsFor(M,R,mode){const out={};const WD=M.WD;const fI=I=>`${I.a.replace(/^(\d{3})(\d+)/,'$1.$2')}–${I.b.replace(/^(\d{3})(\d+)/,'$1.$2')}`;
+  M.units.forEach(u=>{if(u.done)return;const x=R.U[u.id];if(!x||x.s==null)return;const feeds=M.ifcs.filter(I=>I.need.includes(u.id));let r='';
+    if(mode==='B'){const w=R.uwave[u.id];const hub=[...u.serves].filter(k=>R.waves.hubs.includes(k));r=w>R.maxW?'Feeds no interface, so it goes last':hub.length?`Wave 1 hub: ${hub.map(k=>`${(M.sysLabel[k]||k).split(' - ')[0]} (${M.deg[k]} interfaces)`).join(', ')}`:`Wave ${w}: connected to wave ${w-1}`}
+    else{const unl=R.ifs.filter(F=>F.I.need.includes(u.id)&&F.unl===x.f+1);
+      if(!feeds.length)r='Feeds no interface: fills technician time';
+      else if(unl.length)r=`Unlocks ${unl.slice(0,3).map(F=>fI(F.I)).join(', ')}${unl.length>3?' +'+(unl.length-3):''} on ${fmt(WD[x.f+1]??WD[x.f])}; needed by ${nS(feeds.length,'interface')}`;
+      else if(u.rem>=100)r=`Long job (${nf(u.rem)} h) needed by ${nS(feeds.length,'interface')}: started early so it doesn’t hold others up`;
+      else r=`Needed by ${nS(feeds.length,'interface')} (${feeds.slice(0,3).map(fI).join(', ')}${feeds.length>3?'…':''})`}
+    if(u.wip)r+=' · in progress now';out[u.id]=r});return out}
+let OPTRES=null;
+function runOptimiser(){const M=ipModel(S,C);if(!M.ifcs.length){toast('Load the interface list first');return}
+  const t0=performance.now();const F=floorsOf(M);const B=runB(M),Cu=runCurrent(M);const A=runA(M,{seeds:[B.order,Cu.order],dueFrom:Cu});
+  A.why=reasonsFor(M,A,'A');B.why=reasonsFor(M,B,'B');Cu.why={};const ppl=[];
+  for(let add=0;add<=4;add++){const pool=M.pool+add;const c=add?runCurrent(M,{pool}):Cu;const a=add?runA(M,{pool,iters:60,seeds:[A.order,c.order],dueFrom:c}):A;ppl.push({pool,a:a.fin,c:c.fin});if(add>=3&&ppl[add-1].a===a.fin&&ppl[add-1].c===c.fin)break}
+  OPTRES={M,F,A,B,C:Cu,people:ppl,ms:Math.round(performance.now()-t0),when:stamp(),sig:snap()};renderOpt();const r=document.getElementById('optRes');if(r)r.scrollIntoView({behavior:'smooth',block:'start'})}
+function altSum(R,k){const O=R[k],M=R.M,WD=M.WD;const dl=S.settings.deadline;const ts=O.ifs.map(F=>F.rdy).filter(v=>v!=null&&v<WD.length).sort((a,b)=>a-b);
+  return{avg:O.ifs.length?O.sumT/O.ifs.length:null,fin:O.fin>=0?WD[O.fin]:null,half:ts.length?WD[ts[Math.ceil(ts.length/2)-1]]:null,all:ts.length===O.ifs.length&&ts.length?WD[ts[ts.length-1]]:null,gap:O.fin-R.F.floor,byDl:dl!=null?O.ifs.filter(F=>F.rdy<WD.length&&WD[F.rdy]<=dl).length:null,lateDl:dl!=null&&O.fin>=0?WD[O.fin]-dl:null,total:O.ifs.length}}
+function readiness(D){const o=optOf(S||{settings:{}});const have=!!S;const inWb=n=>D?D.tabs.includes(n)?'yes':'—':null;
+  const R=[['Systems',have&&Object.keys(o.sys).length?'have':'opt','System names. Optional: names already come from each tag’s SWBS.'],
+    ['Items',have?'have':'req','Tags with system and part number. '+(have?'Held: the tags, statuses and actual dates come from this file; only new tags are added.':'Required for a new project.')],
+    ['Parts',have?'have':'req','Install hours per part number.'+(have?' Held: differences are shown for you to decide.':'')],
+    ['Higher Assemblies',have&&o.ha.length?'have':'req','Each rack or console and the tags inside it (tells which systems it serves).'],
+    ['Interfaces',have&&o.ifc.length?'have':'req','System pairs, with After for the ones that wait for others.'],
+    ['Settings',have?'have':'opt','Technicians, hours a day, Installation deadline, Project end, Default After.'+(have?' Held: differences are shown for you to decide.':'')],
+    ['Calendar',have?'have':'opt','Non-working days.'+(have?' New dates are added.':'')],
+    ['Teams','no','Not used by Install Path (it orders installation only; Schedule Path schedules the teams).']];
+  return R.map(([tab,st,what])=>({tab,st,what,wb:inWb(tab)}))}
+const RD_TXT={have:'Already have',req:'Required',opt:'Optional',no:'Not used'};
+function readinessHtml(D){return`<div class="tablewrap"><table class="tbl"><tr><th>Tab</th><th>This schedule</th>${D?'<th>In the workbook</th>':''}<th>What it’s for</th></tr>${readiness(D).map(r=>`<tr><td><b>${esc(r.tab)}</b></td><td><span class="rd rd-${r.st}">${RD_TXT[r.st]}</span></td>${D?`<td>${r.wb}</td>`:''}<td class="sub">${esc(r.what)}</td></tr>`).join('')}</table></div>`}
+function renderOpt(){const el=document.getElementById('optBody');if(!el||!S)return;const o=optOf(S),st=S.settings;let M;try{M=ipModel(S,C)}catch(e){console.error(e);el.innerHTML='<p class="err">Could not read the schedule: '+esc(e.message)+'</p>';return}
+  const rem=M.units.filter(u=>!u.done);const nSys=new Set(M.units.map(u=>u.own).filter(Boolean)).size;const haN=new Set(o.ha.map(r=>r[0])).size;
+  const big=rem.filter(u=>u.rem>=2*(st.hpd||8)).sort((a,b)=>b.rem-a.rem);const multi=rem.filter(u=>u.crew>1).length;
+  const card=(n,t,body,cls)=>`<div class="opcard${cls?' '+cls:''}"><h3 class="sect">${n}. ${t}</h3>${body}</div>`;
+  const stale=OPTRES&&OPTRES.sig!==snap();
+  el.innerHTML=`<p class="note" style="max-width:62em">Finds the installation order that gets every interface ready (both systems installed) as early as possible with the technicians you have. It compares <b>Alternative A</b> (full method), <b>Alternative B</b> (hubs first, in waves) and <b>your current plan</b> (the priorities from this file’s schedule). It orders installation only; integration teams are planned in Schedule Path. Results stay what-ifs until you apply one.</p>
+   <div class="toolbar"><button class="btn" data-op="inWb">Load input workbook…</button><button class="btn sm" data-op="inTpl">Download template (missing tabs)</button><span class="note">Same input workbook as Schedule Path. Only the tabs this schedule is missing are needed.</span></div>
+   <h3 class="sect">Readiness</h3>${readinessHtml(null)}
+   <div class="opgrid">
+   ${card(1,'Installation list',`<p><b>${rem.length}</b> tags still to install (${nf(rem.reduce((a,u)=>a+u.rem,0))} h) across <b>${nSys}</b> systems; ${M.units.length-rem.length} installed.</p>${M.noSys?`<p class="warnt">${M.noSys} tag(s) have no system number; they only fill gaps.</p>`:''}
+     <p class="note">Each tag takes 1 technician unless you set more. Big jobs (racks, consoles) can take 2–3: hours ÷ (${st.hpd} × technicians) working days. ${multi?`${multi} tag(s) set above 1.`:''}</p>
+     ${big.length?`<div class="tablewrap" style="max-height:260px"><table class="tbl"><tr><th>Tag</th><th class="num">Hours left</th><th class="num">Techs</th><th class="num">Days</th></tr>${big.map(u=>`<tr><td><b>${esc(u.id)}</b> <span class="sub">${esc(u.name)}</span></td><td class="num">${nf(u.rem)}</td><td class="num"><input type="number" class="opCrew" data-tag="${esc(u.id)}" min="1" max="${M.pool}" step="1" value="${u.crew}"></td><td class="num">${Math.max(1,Math.ceil(u.rem/((st.hpd||8)*Math.min(M.pool,u.crew))-1e-9))}</td></tr>`).join('')}</table></div>`:''}`)}
+   ${card(2,'Higher assemblies',`<p><b>${haN}</b> higher assemblies · ${o.ha.length} rows (higher assembly, tag inside).</p>${M.haMissing.length?`<p class="warnt">${M.haMissing.length} aren’t tags in this schedule: ${esc(M.haMissing.slice(0,4).join(', '))}${M.haMissing.length>4?'…':''}</p>`:''}<p class="note">A rack or console is one job with its own hours; what’s inside adds no hours, it only tells which systems it serves. A system counts as installed once its own tags and every higher assembly holding its equipment are installed.</p>${o.ha.length?'<button class="btn sm" data-op="clrHa">Clear</button>':''}`)}
+   ${card(3,'Interfaces',`<p><b>${M.ifcs.length}</b> interfaces${M.dup?` (${M.dup} repeated pairs counted once)`:''}${M.nWait?` · ${M.nWait} wait for others (After${st.defAfter?', Default After '+esc(st.defAfter):''})`:''}.</p>${M.unknownSys.length?`<p class="warnt">${M.unknownSys.length} system(s) have nothing to install here: ${esc(M.unknownSys.slice(0,5).map(k=>M.sysLabel[k]||k).join(', '))}${M.unknownSys.length>5?'…':''}. Their interfaces are ready once the other side is in.</p>`:''}${M.afterProblems.length?`<p class="warnt">After: ${esc(M.afterProblems.slice(0,3).join(' · '))}${M.afterProblems.length>3?' …':''}</p>`:''}<p class="note">An interface is ready when both systems are installed, and not before the interfaces it waits for (After).</p>${o.ifc.length?'<button class="btn sm" data-op="clrIf">Clear</button>':''}`)}
+   ${card(4,'Settings',`<div class="opfs"><label class="opf"><span>Technicians</span><b>${M.pool}</b></label><label class="opf"><span>Hubs = top %</span><input type="number" class="opS" data-k="hubPct" min="1" max="100" value="${M.hubPct}"></label><label class="opf"><span>Default After</span><input type="text" class="opS" data-k="defAfter" value="${esc(st.defAfter||'')}" placeholder="e.g. 431.10 / all" style="width:10em"></label><label class="opf"><span>Search effort</span><select class="opS" data-k="effort">${[[100,'Quick'],[300,'Normal'],[1000,'Thorough']].map(([v,l])=>`<option value="${v}"${+M.effort===v?' selected':''}>${l}</option>`).join('')}</select></label></div><p class="note">Technicians, Installation deadline and Project end are set in the bar at the top.</p>`)}
+   </div>
+   <div class="toolbar" style="margin-top:12px"><button class="btn" id="opRun" ${M.ifcs.length?'':'disabled title="Load the interface list first"'}>Find the shortest installation path</button>${OPTRES?'<button class="btn sm" data-op="xls">Download results (Excel)</button>':''}</div>
+   <div id="optRes">${OPTRES?(stale?'<p class="warnt">The schedule has changed since this result. Run it again to bring it up to date.</p>':'')+resultsHtml(OPTRES):''}</div>`}
+function resultsHtml(R){const M=R.M,WD=M.WD;const dl=S.settings.deadline;const alts=[['A','Alternative A','Full method: re-ranks after every choice by how much it brings interfaces closer, then tries swaps and keeps any that finish sooner.'],['B','Alternative B','Hubs first, in waves radiating outward. Hours set the dates, not the order.'],['C','Current plan','The priorities in this schedule: each row’s planned start, ties by SWBS number (the same as Levelled mode and the Project export).']];
+  const sm={};alts.forEach(([k])=>sm[k]=altSum(R,k));const better=cmpCap(Math.min(R.A.fin,R.B.fin,R.C.fin)+TOL);const rank=alts.slice().sort((a,b)=>better(R[a[0]],R[b[0]])?-1:better(R[b[0]],R[a[0]])?1:0);const bestFin=Math.min(R.A.fin,R.B.fin,R.C.fin);
+  const later=k=>{const d=R[k].fin-bestFin;return d?`${d} working day${d===1?'':'s'} later than the best`:'earliest found'};const half=(x,y)=>sm[x].half!=null&&sm[y].half!=null&&sm[x].half<sm[y].half;
+  const pc={A:{pro:[`Last installation ${fmtY(sm.A.fin)}: ${later('A')}`,`Half the interfaces ready by ${fmt(sm.A.half)}`,'Weighs hours, deliveries and crews, and re-ranks as things get installed',`${sm.A.gap<=0?'At the best possible finish (floor)':sm.A.gap+' working days above the floor'}`],con:[...(half('B','A')?[`Interfaces get going later than B (half ready ${fmt(sm.A.half)}, B ${fmt(sm.B.half)})`]:[]),'Harder to explain on one slide','The order can look unusual: big hubs don’t always go first']},
+    B:{pro:[`Last installation ${fmtY(sm.B.fin)}: ${later('B')}`,...(half('B','A')?[`Half the interfaces ready sooner than A (${fmt(sm.B.half)})`]:[]),'Simple story: hubs first, radiating outward','Easy to draw and to defend'],con:['Hours don’t change the order: a big hub can hold others up','A late hub delivery stalls wave 1']},
+    C:{pro:[`Last installation ${fmtY(sm.C.fin)}: ${later('C')}`,'No change for the technicians'],con:['Not built around interfaces',`Half the interfaces ready by ${fmt(sm.C.half)}`]}};
+  const gapAB=R.B.fin-R.A.fin;
+  return`<h2 style="margin-top:18px">Result <span class="note">· ${R.when} · ${R.ms} ms · what-if only until applied</span></h2>
+   <div class="help"><b>Ranked:</b> ${rank.map(([k,n],i)=>`${i+1}. ${esc(n)} (${fmtY(sm[k].fin)})`).join(' · ')}. Ranked by how early the interfaces are ready on average, as long as the last installation stays within ${TOL} working days of the earliest; otherwise by the last installation. ${gapAB>0?`A finishes ${gapAB} working days before B.`:gapAB<0?`B finishes ${-gapAB} working days before A.`:'A and B finish the same day.'}
+    Best possible (floor): ${fmtY(WD[Math.max(0,R.F.floor)])} (longest single job from its delivery ${fmt(WD[Math.max(0,R.F.chain)])}, technician workload ${fmt(WD[Math.max(0,R.F.work)])}).${dl!=null?` Installation deadline: ${fmtY(dl)}.`:''}</div>
+   <div class="opgrid">${alts.map(([k,n,d])=>{const s=sm[k];return`<div class="opcard${k===rank[0][0]?' best':''}"><h3 class="sect">${esc(n)}${k===rank[0][0]?' <span class="rd rd-have">best</span>':''}</h3><p class="note">${esc(d)}</p>
+     <table class="tbl"><tr><td>Last installation</td><td class="num"><b>${fmtY(s.fin)}</b></td></tr><tr><td>Interfaces ready, on average</td><td class="num"><b>${s.avg!=null?fmt(WD[Math.min(WD.length-1,Math.round(s.avg))]):'—'}</b></td></tr><tr><td>Half the interfaces ready</td><td class="num">${fmt(s.half)}</td></tr><tr><td>All interfaces ready</td><td class="num">${fmt(s.all)}</td></tr>${dl!=null?`<tr><td>Ready by the deadline</td><td class="num">${s.byDl} of ${s.total}</td></tr><tr><td>Against the deadline</td><td class="num">${s.lateDl>0?`<span class="up">${s.lateDl} days late</span>`:`${-s.lateDl} days early`}</td></tr>`:''}<tr><td>Above the floor</td><td class="num">${Math.max(0,s.gap)} working days</td></tr></table>
+     <p style="margin:8px 0 2px"><b class="goodt">Pros</b></p><ul class="tight">${pc[k].pro.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p style="margin:6px 0 2px"><b>Cons</b></p><ul class="tight">${pc[k].con.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+     ${k!=='C'?`<button class="btn sm" data-op="apply:${k}">Apply this order…</button>`:''}</div>`}).join('')}</div>
+   <h3 class="sect">Interfaces ready over time</h3>${curveSvg(R)}
+   <h3 class="sect">How many technicians?</h3><div class="tablewrap"><table class="tbl"><tr><th class="num">Technicians</th><th>Last installation: current plan</th><th>Last installation: Alternative A</th>${dl!=null?'<th>Meets the deadline (A)?</th>':''}</tr>${R.people.map((p,i)=>`<tr><td class="num">${p.pool}${i===R.people.length-1&&i>=3?'+':''}${p.pool===M.pool?' (now)':''}</td><td>${fmtY(WD[p.c])}</td><td>${fmtY(WD[p.a])}</td>${dl!=null?`<td>${WD[p.a]<=dl?'<span class="goodt">yes</span>':'no'}</td>`:''}</tr>`).join('')}</table></div><p class="note">Extra technicians are assumed to be there from the start, at full pace. Each tag keeps its own crew.</p>
+   <h3 class="sect">Assumptions</h3><ul class="tight">${assumptions(R).map(a=>`<li>${esc(a)}</li>`).join('')}</ul>
+   <h3 class="sect">Installation order</h3><div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><label class="choice"><input type="radio" name="opOrd" value="A" checked> A</label><label class="choice"><input type="radio" name="opOrd" value="B"> B</label><label class="choice"><input type="radio" name="opOrd" value="C"> Current plan</label></div><div id="opOrdT">${orderTable(R,'A')}</div>
+   <h3 class="sect">Interfaces</h3>${ifTable(R)}`}
+function assumptions(R){const M=R.M,st=S.settings;const L=[];
+  L.push(`Alternative A aims to get the interfaces ready as early as possible on average, while keeping the last installation within ${TOL} working days of the earliest finish found.`);
+  L.push(`${M.pool} technicians, ${M.hpd} h a day. Each tag takes its remaining hours ÷ (${M.hpd} × its technicians) working days; tags don’t share technicians.`);
+  L.push('A tag can’t start before its delivery: supplier forecasts and delivery milestones, receipts already logged, or the request lead time for tags not yet requested.');
+  L.push('Work already in progress keeps going.');
+  L.push('An interface is ready when every tag of both systems is installed, including the racks and consoles that hold their equipment, and not before the interfaces it waits for (After).');
+  if(M.nWait)L.push(`${M.nWait} interfaces wait for others${st.defAfter?` (Default After: ${st.defAfter})`:''}.`);
+  L.push(`Hubs (Alternative B) = the top ${M.hubPct}% of systems by interface count (${R.B.waves.hubs.length} systems).`);
+  L.push('All three are worked out the same way, with no more than the technicians you have at once (the Levelled way), so they compare fairly. In Windows mode the schedule can show an earlier finish because it allows overtime.');
+  L.push('Integration and testing by the teams aren’t included: Install Path orders installation only.');return L}
+function orderRows(R,k){const O=R[k],M=R.M,WD=M.WD;return M.units.filter(u=>!u.done&&O.U[u.id].s!=null).map(u=>({u,x:O.U[u.id]})).sort((a,b)=>a.x.s-b.x.s||a.x.f-b.x.f).map((r,i)=>({n:i+1,id:r.u.id,name:r.u.name,sys:[...r.u.serves].map(k=>(M.sysLabel[k]||k).split(' - ')[0]).join(', '),h:r.u.rem,crew:r.x.need,s:WD[r.x.s],f:WD[r.x.f],why:(O.why||{})[r.u.id]||''}))}
+function orderTable(R,k){const rows=orderRows(R,k);return`<div class="tablewrap" style="max-height:480px"><table class="tbl"><tr><th class="num">#</th><th>Tag</th><th>Systems served</th><th class="num">Hours</th><th class="num">Techs</th><th>Start</th><th>Finish</th>${k!=='C'?'<th>Why</th>':''}</tr>${rows.map(r=>`<tr><td class="num">${r.n}</td><td><b>${esc(r.id)}</b> <span class="sub">${esc(r.name)}</span></td><td class="sub">${esc(r.sys)}</td><td class="num">${nf(r.h)}</td><td class="num">${r.crew}</td><td class="nw">${fmt(r.s)}</td><td class="nw">${fmt(r.f)}</td>${k!=='C'?`<td class="sub">${esc(r.why)}</td>`:''}</tr>`).join('')}</table></div>`}
+function ifRows(R){const M=R.M,WD=M.WD;const d=v=>v!=null&&v<WD.length?WD[v]:null;return M.ifcs.map((I,i)=>({I,name:`${M.sysLabel[I.a]||I.a} – ${M.sysLabel[I.b]||I.b}`,wait:(I.pre||[]).map(k=>k.split('|').map(fmtK).join(' / ')).join('; '),rA:d(R.A.ifs[i].rdy),rB:d(R.B.ifs[i].rdy),rC:d(R.C.ifs[i].rdy)})).sort((a,b)=>(a.rA??9e9)-(b.rA??9e9))}
+function ifTable(R){return`<div class="tablewrap" style="max-height:480px"><table class="tbl"><tr><th>Interface</th><th>Waits for</th><th>A: ready</th><th>B: ready</th><th>Current: ready</th></tr>${ifRows(R).map(r=>`<tr><td>${esc(r.name)}</td><td class="sub">${esc(r.wait)}</td><td class="nw"><b>${fmt(r.rA)}</b></td><td class="nw">${fmt(r.rB)}</td><td class="nw">${fmt(r.rC)}</td></tr>`).join('')}</table></div>`}
+function curveSvg(R){const W=900,H=240,pad=44;const WD=R.M.WD;const ks=[['A','var(--ink)','','A'],['B','var(--ink)','7 5','B'],['C','var(--ink3)','2 4','Current']];const n=R.M.ifcs.length||1;
+  const maxT=Math.max(1,...ks.map(([k])=>Math.max(R[k].fin,...R[k].ifs.map(F=>F.rdy<WD.length?F.rdy:0))))+1;const X=t=>pad+(W-pad-70)*t/maxT,Y=c=>H-24-(H-44)*c/n;
+  let g=`<svg viewBox="0 0 ${W} ${H}" class="opcurve" role="img" aria-label="Interfaces ready over time"><line x1="${pad}" y1="${H-24}" x2="${W-60}" y2="${H-24}" stroke="var(--line)"/><line x1="${pad}" y1="20" x2="${pad}" y2="${H-24}" stroke="var(--line)"/>`;
+  for(let m=0;m<=4;m++){const t=Math.round(maxT*m/4);g+=`<text x="${X(t)}" y="${H-6}" font-size="12" fill="var(--ink2)" text-anchor="middle">${esc(fmt(WD[Math.min(t,WD.length-1)]))}</text>`}
+  g+=`<text x="${pad-6}" y="24" font-size="12" fill="var(--ink2)" text-anchor="end">${n}</text><text x="${pad-6}" y="${H-24}" font-size="12" fill="var(--ink2)" text-anchor="end">0</text>`;
+  ks.forEach(([k,c,dash,lab],j)=>{const ts=R[k].ifs.map(F=>F.rdy).filter(v=>v<WD.length).sort((a,b)=>a-b);let d=`M${X(0)},${Y(0)}`,cnt=0;ts.forEach(t=>{d+=` L${X(t)},${Y(cnt)} L${X(t)},${Y(++cnt)}`});d+=` L${X(maxT)},${Y(cnt)}`;
+    g+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="2" stroke-dasharray="${dash}"/><text x="${W-56}" y="${Y(cnt)+4+j*13}" font-size="12" fill="var(--ink2)">${lab}</text>`});
+  return g+'</svg>'}
+function applyOrder(k){const R=OPTRES;if(!R)return;if(R.sig!==snap()){toast('The schedule changed since this result: run it again first');return}const O=R[k],M=R.M,WD=M.WD;const name=k==='A'?'Alternative A':'Alternative B';
+  const span={};M.units.forEach(u=>{if(u.done)return;const x=O.U[u.id];if(!x||x.s==null)return;const a=span[u.row]??={s:Infinity,f:-Infinity};a.s=Math.min(a.s,WD[x.s]);a.f=Math.max(a.f,WD[x.f])});
+  const card=document.getElementById('updCard');const n=Object.keys(span).length;
+  card.innerHTML=`<h2>Apply ${esc(name)}?</h2><p>Each row’s install window moves to where ${esc(name)} puts its tags (${n} rows), and the order of the tags inside each row is kept. Levelled mode then follows this order, and so does the Project export’s Priority.</p><p class="note">Statuses and actual dates don’t change. You can undo it.</p><div class="actions"><button class="btn" data-close>Cancel</button><button class="btn" id="apGo">Apply</button></div>`;
+  card.querySelector('#apGo').onclick=()=>{document.getElementById('mUpd').classList.remove('on');commit(()=>{for(const r of S.rows){const a=span[r.id];if(!a)continue;r.start=a.s;r.finish=a.f}optOf(S).order=O.order.slice();optOf(S).orderSig='pending';log('Apply order',name,'Install windows',`${n} rows`,`last installation ${dnToIso(WD[O.fin])}`,'From the Shortest path tab')});OPTRES=null;renderOpt();toast(`${name} applied (Undo to go back)`)};
+  document.getElementById('mUpd').classList.add('on')}
+function optExcel(){const R=OPTRES;if(!R)return;const T='s',D='d',N='n';const sm={A:altSum(R,'A'),B:altSum(R,'B'),C:altSum(R,'C')};const WD=R.M.WD;
+  const sh=[{name:'Summary',cols:[{h:'Figure',w:32,t:T},{h:'Alternative A',w:15},{h:'Alternative B',w:15},{h:'Current plan',w:15}],rows:[['Last installation',...['A','B','C'].map(k=>dnToIso(sm[k].fin))],['Interfaces ready, on average',...['A','B','C'].map(k=>sm[k].avg!=null?dnToIso(WD[Math.min(WD.length-1,Math.round(sm[k].avg))]):'')],['Half the interfaces ready',...['A','B','C'].map(k=>dnToIso(sm[k].half))],['All interfaces ready',...['A','B','C'].map(k=>dnToIso(sm[k].all))],['Working days above the floor',...['A','B','C'].map(k=>Math.max(0,sm[k].gap))],...(S.settings.deadline!=null?[['Interfaces ready by the deadline '+dnToIso(S.settings.deadline),...['A','B','C'].map(k=>sm[k].byDl)]]:[]),['Best possible (floor)',dnToIso(WD[Math.max(0,R.F.floor)]),'',''],['Made',`${R.when} · Install Path ${BUILD}`,'','']]}];
+  for(const [k,n] of[['A','Order A'],['B','Order B'],['C','Current plan']])sh.push({name:n,cols:[{h:'#',w:5,t:N},{h:'Tag',w:15,t:T},{h:'Name',w:34,t:T},{h:'Systems served',w:22,t:T},{h:'Hours',w:8,t:N},{h:'Technicians',w:10,t:N},{h:'Start',w:12,t:D},{h:'Finish',w:12,t:D},{h:'Why',w:60,t:T}],rows:orderRows(R,k).map(r=>[r.n,r.id,r.name,r.sys,r1(r.h),r.crew,r.s,r.f,r.why])});
+  sh.push({name:'Interfaces',cols:[{h:'Interface',w:60,t:T},{h:'Waits for',w:24,t:T},{h:'A: ready',w:12,t:D},{h:'B: ready',w:12,t:D},{h:'Current: ready',w:13,t:D}],rows:ifRows(R).map(r=>[r.name,r.wait,r.rA,r.rB,r.rC])});
+  sh.push({name:'Technicians',cols:[{h:'Technicians',w:12,t:N},{h:'Current plan',w:14,t:D},{h:'Alternative A',w:14,t:D}],rows:R.people.map(p=>[p.pool,WD[p.c],WD[p.a]])});
+  sh.push({name:'Assumptions',cols:[{h:'Assumption',w:120,t:T}],rows:assumptions(R).map(a=>[a])});
+  dlBlob(writeXlsx(sh),`${S.settings.plan} - Shortest installation path - ${fileStamp()}.xlsx`).then(ok=>{if(ok!==false)toast('Results downloaded')})}
+function optClick(e){if(e.target.id==='opRun'){const b=e.target;b.disabled=true;b.textContent='Working…';setTimeout(()=>{try{runOptimiser()}catch(x){console.error(x);toast('Could not finish: '+x.message);renderOpt()}},30);return}
+  const b=e.target.closest('[data-op]');if(!b)return;const op=b.dataset.op;
+  if(op==='inWb')pickInput(true);else if(op==='inTpl')inputTemplate(true);else if(op==='xls')optExcel();
+  else if(op.startsWith('apply:'))applyOrder(op.slice(6));
+  else if(op==='clrHa'||op==='clrIf'){const k=op==='clrHa'?'ha':'ifc';commit(()=>{log('Shortest path',k==='ha'?'Higher assemblies':'Interfaces','List',`${optOf(S)[k].length} rows`,'cleared');optOf(S)[k]=[]});OPTRES=null;renderOpt()}}
+function optChange(e){const t=e.target;if(t.name==='opOrd'&&OPTRES){document.getElementById('opOrdT').innerHTML=orderTable(OPTRES,t.value);return}
+  if(t.classList.contains('opCrew')){const tg=S.tags.find(x=>x.tag===t.dataset.tag);const v=Math.round(+t.value);if(!tg||!(v>=1)){renderOpt();return}const old=tg.crew||1;if(v===old)return;commit(()=>{log('Technicians per tag',tg.tag,'Technicians',old,v);if(v===1)delete tg.crew;else tg.crew=v});return}
+  if(t.classList.contains('opS')){const k=t.dataset.k;const st=S.settings;let v=t.value;if(k==='defAfter')v=String(v).trim();else{v=+v;if(!(v>0)){renderOpt();return}}if(st[k]===v)return;commit(()=>{log('Shortest path setting',k==='hubPct'?'Hubs %':k==='defAfter'?'Default After':'Search effort','Value',st[k],v);st[k]=v})}}
+
+/* ============ input workbook (same as Schedule Path) ============ */
+const IN_SET={'project name':'name','project start':'start','technicians':'techs','technicians installing':'techs','hours a day':'hpd','hours per technician per day':'hpd','installation deadline':'deadline','end milestone':'deadline','project end':'projEnd','default after':'defAfter','review team available':'revFloor','request to receipt (days)':'lead','receipt before install (days)':'buffer','review after install (days)':'revGap','hub %':'hubPct','hubs %':'hubPct','status date':'statusDate'};
+const IN_DATE=new Set(['start','deadline','projEnd','revFloor','statusDate']);
+function isInputBook(sh){const ks=Object.keys(sh).map(k=>k.toLowerCase());return !ks.includes('rows')&&(ks.includes('items')||ks.includes('interfaces')||ks.includes('higher assemblies'))}
+function readInputBook(sh){const get=n=>{const k=Object.keys(sh).find(x=>x.toLowerCase()===n.toLowerCase());return k?rowsOf(sh[k]):null};const col=(r,...names)=>{for(const n of names){const k=Object.keys(r).find(x=>x.toLowerCase().trim()===n);if(k!=null&&toStr(r[k])!=='')return r[k]}return null};
+  const D={problems:[],sys:{},sysNum:{},items:[],parts:{},ha:[],ifc:[],set:{},cal:[],tabs:[]};const pr=D.problems;
+  const Sy=get('Systems');if(Sy){D.tabs.push('Systems');Sy.forEach((r,i)=>{const n=toStr(col(r,'system number','system','number')),nm=toStr(col(r,'system name','name'));if(!n&&!nm)return;const k=sysKey(n);if(!k){pr.push(`Systems row ${i+2}: can’t read the system number “${n}”`);return}D.sys[k]=nm;D.sysNum[k]=n.replace(/\s*-.*$/,'')})}
+  const Pt=get('Parts');if(Pt){D.tabs.push('Parts');Pt.forEach((r,i)=>{const pn=toStr(col(r,'part number','part')),h=toNum(col(r,'hours','install hours'));if(!pn)return;if(h==null||!isFinite(h)){pr.push(`Parts row ${i+2}: ${pn} has no hours`);return}D.parts[pn]=h})}
+  const It=get('Items');if(It){D.tabs.push('Items');const seen=new Set();It.forEach((r,i)=>{const tag=toStr(col(r,'tag','item','id'));if(!tag)return;if(seen.has(tag)){pr.push(`Items row ${i+2}: ${tag} is listed twice (first kept)`);return}seen.add(tag);
+    const sysN=toStr(col(r,'system','system number'))||tag;const pn=toStr(col(r,'part number','part'));
+    if(pn&&Pt&&D.parts[pn]==null)pr.push(`Items row ${i+2}: part ${pn} isn’t on the Parts tab, so ${tag} has 0 hours`);if(!pn)pr.push(`Items row ${i+2}: ${tag} has no part number, so 0 hours`);
+    if(!sysKey(sysN))pr.push(`Items row ${i+2}: ${tag} has no system number`);
+    D.items.push({tag,name:toStr(col(r,'name','tag name','description'))||tag,sys:sysN,pn,avail:toDn(col(r,'available from','available')),crew:toNum(col(r,'technicians','crew')),status:toStr(col(r,'status')),af:toDn(col(r,'actual finish','installed')),as:toDn(col(r,'actual start')),pct:toNum(col(r,'% complete','percent complete'))})})}
+  const H=get('Higher Assemblies');if(H){D.tabs.push('Higher Assemblies');H.forEach((r,i)=>{const a=toStr(col(r,'higher assembly','container')),b=toStr(col(r,'tag inside','inside'));if(!a&&!b)return;if(a&&!b)return;if(!a){pr.push(`Higher Assemblies row ${i+2}: needs both columns`);return}if(!sysKey(b)){pr.push(`Higher Assemblies row ${i+2}: can’t read a system number from ${b}`);return}D.ha.push([a,b])})}
+  const If=get('Interfaces');if(If){D.tabs.push('Interfaces');If.forEach((r,i)=>{const a=toStr(col(r,'system a','a')),b=toStr(col(r,'system b','b'));if(!a&&!b)return;if(!sysKey(a)||!sysKey(b)){pr.push(`Interfaces row ${i+2}: can’t read both system numbers`);return}if(sysKey(a)===sysKey(b)){pr.push(`Interfaces row ${i+2}: a system linked to itself`);return}D.ifc.push({a,b,after:toStr(col(r,'after','waits for'))})})}
+  if(get('Teams'))D.tabs.push('Teams');
+  const St=get('Settings');if(St){D.tabs.push('Settings');St.forEach((r,i)=>{const k0=toStr(col(r,'setting'));if(!k0)return;const k=IN_SET[k0.toLowerCase()];if(!k)return;const raw=col(r,'value');if(raw==null)return;
+    if(IN_DATE.has(k)){const d=toDn(raw);if(d==null){pr.push(`Settings row ${i+2}: ${k0} needs a date`);return}D.set[k]=d}else if(k==='defAfter'||k==='name')D.set[k]=toStr(raw);else{const v=toNum(raw);if(v==null||!isFinite(v)){pr.push(`Settings row ${i+2}: ${k0} needs a number`);return}D.set[k]=v}})}
+  const Ca=get('Calendar');if(Ca){D.tabs.push('Calendar');Ca.forEach(r=>{const d=toDn(col(r,'date','non-working date'));if(d!=null)D.cal.push({dn:d,reason:toStr(col(r,'reason'))||'Non-working day'})})}
+  const tagSet=new Set(D.items.map(x=>x.tag));if(S)S.tags.forEach(t=>tagSet.add(t.tag));
+  [...new Set(D.ha.map(r=>r[0]))].forEach(a=>{if(!tagSet.has(a))pr.push(`Higher Assemblies: ${a} isn’t a tag (Items tab${S?' or this schedule':''})`)});
+  const ifcs=[];const seen=new Set();D.ifc.forEach(r=>{const k=[sysKey(r.a),sysKey(r.b)].sort().join('|');if(!seen.has(k)){seen.add(k);const [a,b]=k.split('|');ifcs.push({key:k,a,b})}});
+  resolveAfter(ifcs,D.ifc,D.set.defAfter??(S?S.settings.defAfter:''),pr);D.nIf=ifcs.length;D.nWait=ifcs.filter(I=>I.pre.length).length;return D}
+function inputSummary(D){const L=[];if(D.tabs.length)L.push(`Tabs found: ${D.tabs.join(', ')}.`);
+  if(D.items.length)L.push(`${D.items.length} tags, ${Object.keys(D.parts).length} part numbers.`);if(Object.keys(D.sys).length)L.push(`${Object.keys(D.sys).length} system names.`);
+  if(D.ha.length)L.push(`${new Set(D.ha.map(r=>r[0])).size} higher assemblies (${D.ha.length} rows).`);if(D.ifc.length)L.push(`${D.nIf} interfaces${D.ifc.length>D.nIf?' (pairs listed both ways count once)':''}; ${D.nWait} wait for others.`);
+  if(Object.keys(D.set).length)L.push(`${Object.keys(D.set).length} settings.`);if(D.cal.length)L.push(`${D.cal.length} non-working days.`);return L.join(' ')}
+const problemsHtml=D=>D.problems.length?`<p class="warnt">${D.problems.length} thing${D.problems.length===1?'':'s'} to check (rows with problems are skipped or loaded as noted):</p><ul class="tight">${D.problems.slice(0,15).map(p=>`<li>${esc(p)}</li>`).join('')}${D.problems.length>15?`<li>… and ${D.problems.length-15} more</li>`:''}</ul>`:'<p class="goodt">No errors found.</p>';
+function sysLabelFrom(D,k,raw){const num=D.sysNum[k]||String(raw||'').replace(/\s*-.*$/,'').trim()||k;const nm=D.sys[k]||(String(raw||'').includes(' - ')?String(raw).split(' - ').slice(1).join(' - ').trim():'');return nm?`${num} - ${nm}`:num}
+/* a fresh project: one row per system, one per rack/console; windows from the shortest path (or SWBS order) */
+function newFromInput(D,fname){const today=TODAY;const start=D.set.start??today;
+  const st={revDur:1,baseRevDur:1,plan:D.set.name||String(fname||'New project').replace(/\.xlsx$/i,''),techs:Math.max(1,Math.round(D.set.techs||4)),hpd:D.set.hpd||8,lead:D.set.lead??14,buffer:D.set.buffer??7,revGap:D.set.revGap??7,revFloor:D.set.revFloor??start,restart:start,paper:0.25,lookDays:14,statusDate:D.set.statusDate??today,baseTechs:null,baseHpd:null,mode:'plan',baseN:0,sched:'lev',deadline:D.set.deadline??null,projEnd:D.set.projEnd??null,defAfter:D.set.defAfter||'',hubPct:D.set.hubPct||20,effort:300};
+  st.baseTechs=st.techs;st.baseHpd=st.hpd;
+  const haSet=new Set(D.ha.map(r=>r[0]));const parts={};for(const pn in D.parts)parts[pn]={pn,bHours:D.parts[pn],hours:D.parts[pn]};
+  const rows=[],tags=[];const rowOfSys={};let ri=0;const rid=()=>'R'+String(++ri).padStart(2,'0');
+  const sorted=D.items.slice().sort((a,b)=>(sysKey(a.sys)||'z').localeCompare(sysKey(b.sys)||'z',undefined,{numeric:true})||a.tag.localeCompare(b.tag,undefined,{numeric:true}));
+  sorted.forEach((x,i)=>{const k=sysKey(x.sys);const lab=k?sysLabelFrom(D,k,x.sys):'No system';let row;
+    if(haSet.has(x.tag)){row=rid();rows.push({id:row,name:`${x.tag} – ${x.name}`,swbs:lab,type:'Console/Rack',ms:'',bStart:start,bFinish:start,start,finish:start,comment:''})}
+    else{if(!rowOfSys[k||'none']){const id=rid();rowOfSys[k||'none']=id;rows.push({id,name:lab,swbs:lab,type:'System',ms:'',bStart:start,bFinish:start,start,finish:start,comment:''})}row=rowOfSys[k||'none']}
+    if(x.pn&&!parts[x.pn])parts[x.pn]={pn:x.pn,bHours:0,hours:0};const pn=x.pn||'(none)';if(!parts[pn])parts[pn]={pn,bHours:0,hours:0};
+    const inst=x.af!=null||/^installed|^done/i.test(x.status);const t={tid:'T'+String(i+1).padStart(3,'0'),tag:x.tag,name:x.name,swbs:lab,phase:1,part:pn,row,bStatus:'Not Started',status:inst?'Installed':'Not Started',req:null,recv:null,inst:inst?(x.af??today):null,rev:null,fReq:null,fRecv:x.avail??null,fRev:null,oReq:null,oStart:null,oFinish:null,comment:'',ist:null,pct:!inst&&x.pct>0?Math.min(99,x.pct):0,revPct:0,ah:null};
+    if(inst){t.req=t.recv=t.inst}else if(t.pct>0){t.req=t.recv=today;t.status='WIP';t.ist=x.as??today}
+    if(x.crew>1)t.crew=Math.round(x.crew);t.bStatus=t.status;tags.push(t)});
+  let WD;const L={settings:st,milestones:{},rows,tags,parts,cal:D.cal.slice(),changes:[],opt:{ha:D.ha.slice(),ifc:D.ifc.slice(),sys:{},order:null}};
+  for(const k in D.sys)if(D.sys[k])L.opt.sys[k]=sysLabelFrom(D,k,'');
+  // first plan: shortest path when interfaces are there, else SWBS order; windows = where the tags fall (levelled)
+  HOL=new Set(L.cal.map(c=>c.dn));const R0=compute(L);let how='SWBS order';let res;
+  if(L.opt.ifc.length){const M=ipModel(L,R0);const B=runB(M),Cu=runCurrent(M);res=runA(M,{seeds:[B.order,Cu.order],dueFrom:Cu});L.opt.order=res.order.slice();L.opt.orderSig='pending';how='Alternative A (shortest installation path)';WD=M.WD}
+  else{res=ipSim(R0.levM,{kind:'list',order:R0.prio});WD=R0.levM.WD}
+  const span={};for(const t of tags){if(t.status==='Installed')continue;const x=res.U[t.tag];if(!x||x.s==null)continue;const a=span[t.row]??={s:Infinity,f:-Infinity};a.s=Math.min(a.s,WD[x.s]);a.f=Math.max(a.f,WD[x.f])}
+  for(const r of rows){const a=span[r.id];if(a){r.start=r.bStart=a.s;r.finish=r.bFinish=a.f}else{r.start=r.bStart=r.finish=r.bFinish=nextWork(start)}}
+  L.changes.push({when:stamp(),action:'New project',item:fname||'input workbook',field:'Input workbook',from:'',to:`${tags.length} tags, ${rows.length} rows`,comment:`First plan from ${how}. ${inputSummary(D)}`});
+  return L}
+/* contradictions between the open schedule and the workbook (statuses and actuals always stay) */
+function diffInput(D){const out=[];const st=S.settings,o=optOf(S);
+  for(const pn in D.parts){const p=S.parts[pn];if(p&&Math.abs(p.hours-D.parts[pn])>1e-9)out.push({k:'part',id:pn,label:`Part ${pn}: install hours`,old:r1(p.hours)+' h',new:r1(D.parts[pn])+' h',take:false})}
+  const labs=sysLabels(S);for(const k in D.sys){if(!D.sys[k])continue;const cur=labs[k];if(!cur)continue;const nm=cur.includes(' - ')?cur.split(' - ').slice(1).join(' - ').trim():'';if(nm&&nm.toLowerCase()!==D.sys[k].toLowerCase())out.push({k:'sys',id:k,label:`System ${cur.split(' - ')[0]}: name`,old:nm,new:D.sys[k],take:false})}
+  const byTag={};S.tags.forEach(t=>byTag[t.tag]=t);
+  for(const x of D.items){const t=byTag[x.tag];if(!t)continue;if(x.name&&x.name!==x.tag&&x.name!==t.name)out.push({k:'tname',id:x.tag,label:`Tag ${x.tag}: name`,old:t.name,new:x.name,take:false});if(x.pn&&x.pn!==t.part)out.push({k:'tpart',id:x.tag,label:`Tag ${x.tag}: part number`,old:t.part,new:x.pn,take:false});if(x.crew>=1&&Math.round(x.crew)!==(t.crew||1))out.push({k:'tcrew',id:x.tag,label:`Tag ${x.tag}: technicians`,old:String(t.crew||1),new:String(Math.round(x.crew)),take:false})}
+  const SN={techs:'Technicians',hpd:'Hours a day',lead:'Request to receipt (days)',buffer:'Receipt before install (days)',revGap:'Review after install (days)',revFloor:'Review team available',deadline:'Installation deadline',projEnd:'Project end',defAfter:'Default After',hubPct:'Hubs %'};
+  for(const k in SN){if(D.set[k]==null)continue;const a=st[k],b=D.set[k];const show=v=>v==null||v===''?'(blank)':IN_DATE.has(k)?fmtY(v):String(v);if(a==null||a===''){out.push({k:'set',id:k,label:`Setting: ${SN[k]}`,old:'(blank)',new:show(b),take:true,auto:true});continue}if(a!==b)out.push({k:'set',id:k,label:`Setting: ${SN[k]}`,old:show(a),new:show(b),take:false})}
+  if(D.tabs.includes('Higher Assemblies')&&o.ha.length&&JSON.stringify(o.ha)!==JSON.stringify(D.ha))out.push({k:'ha',id:'ha',label:'Higher assemblies list (whole tab)',old:`${o.ha.length} rows`,new:`${D.ha.length} rows`,take:false});
+  if(D.tabs.includes('Interfaces')&&o.ifc.length&&JSON.stringify(o.ifc)!==JSON.stringify(D.ifc))out.push({k:'ifc',id:'ifc',label:'Interface list (whole tab)',old:`${o.ifc.length} rows`,new:`${D.ifc.length} rows`,take:false});
+  return out}
+function mergePlan(D){const have=new Set(S.tags.map(t=>t.tag));const newTags=D.items.filter(x=>!have.has(x.tag));const ignored=D.items.filter(x=>have.has(x.tag)&&(x.status||x.af!=null||x.as!=null||x.pct!=null)).length;
+  const calHave=new Set(S.cal.map(c=>c.dn));const newCal=D.cal.filter(c=>!calHave.has(c.dn));const o=optOf(S);
+  return{newTags,ignored,newCal,haTake:D.tabs.includes('Higher Assemblies')&&!o.ha.length&&D.ha.length,ifcTake:D.tabs.includes('Interfaces')&&!o.ifc.length&&D.ifc.length,sysNew:Object.keys(D.sys).filter(k=>D.sys[k]&&!o.sys[k]).length}}
+function openInputReview(D,fname,fresh){const card=document.getElementById('updCard');
+  if(fresh){card.innerHTML=`<h2>New project from input workbook</h2><p>${esc(inputSummary(D))}</p>${problemsHtml(D)}<h3 class="sect">Readiness</h3>${readinessHtml(D)}
+     <p class="note">Install Path makes one row per system and one per rack or console, then puts the first install windows where ${D.ifc.length?'Alternative A (the shortest installation path)':'SWBS order'} places the tags, with ${D.set.techs||4} technicians, and opens in Levelled mode so the schedule shows exactly that plan (switch to Windows any time). Requests are planned from the project start${D.set.start!=null?' ('+fmtY(D.set.start)+')':''} with the usual lead times. The Teams tab isn’t used here.</p>${S?'<p class="warnt">This replaces the schedule that’s open now. Save it first if you want to keep it.</p>':''}
+     <div class="actions"><button class="btn" data-close>Cancel</button><button class="btn" id="inGo" ${D.items.length?'':'disabled title="The workbook needs an Items tab"'}>Create project</button></div>`;
+    card.querySelector('#inGo').onclick=()=>{document.getElementById('mUpd').classList.remove('on');try{const L=newFromInput(D,fname);start(L,String(fname||'New project').replace(/\.xlsx$/i,'')+' (from input workbook)');setDirty(true);setView('opt');toast('Project created: save it with Save as')}catch(e){console.error(e);toast('Could not create the project: '+e.message)}};
+    document.getElementById('mUpd').classList.add('on');return}
+  const diffs=diffInput(D);const mp=mergePlan(D);const ask=diffs.filter(x=>!x.auto);
+  const row=(x,i)=>`<tr><td>${esc(x.label)}</td><td>${esc(x.old)}</td><td>${esc(x.new)}</td><td style="white-space:nowrap">${x.auto?'<span class="sub">added (was blank)</span>':`<label><input type="radio" name="cx${i}" value="keep" ${x.take?'':'checked'}> Keep</label> <label><input type="radio" name="cx${i}" value="take" ${x.take?'checked':''}> Take new</label>`}</td></tr>`;
+  const adds=[mp.haTake?`Higher assemblies: ${new Set(D.ha.map(r=>r[0])).size} (${D.ha.length} rows)`:'',mp.ifcTake?`Interfaces: ${D.nIf}${D.nWait?`, ${D.nWait} wait for others`:''}`:'',mp.sysNew?`${mp.sysNew} system names`:'',mp.newTags.length?`${nS(mp.newTags.length,'new tag')}, added to their system’s row (${esc(mp.newTags.slice(0,4).map(x=>x.tag).join(', '))}${mp.newTags.length>4?'…':''})`:'',mp.newCal.length?`${mp.newCal.length} non-working days`:''].filter(Boolean);
+  card.innerHTML=`<h2>Load input workbook</h2><p class="note">${esc(fname)} · ${esc(inputSummary(D))}</p>${problemsHtml(D)}
+    <h3 class="sect">Readiness</h3>${readinessHtml(D)}
+    <h3 class="sect">What gets added</h3>${adds.length?`<ul class="tight">${adds.map(a=>`<li>${a}</li>`).join('')}</ul>`:'<p class="note">Nothing new to add.</p>'}
+    <p class="note">Statuses and actual dates always come from this schedule${mp.ignored?` (${mp.ignored} tags in the workbook have a status or dates; they’re ignored)`:''}.</p>
+    <h3 class="sect">Differences to decide${ask.length?` (${ask.length})`:''}</h3>${diffs.length?`${ask.length>1?'<div class="row" style="display:flex;gap:8px;margin-bottom:6px"><button class="btn sm" id="cxKeep">Keep all existing</button><button class="btn sm" id="cxTake">Take all new</button></div>':''}<div class="tablewrap" style="max-height:300px"><table class="tbl"><tr><th>What</th><th>This schedule</th><th>Workbook</th><th></th></tr>${diffs.map(row).join('')}</table></div>`:'<p class="goodt">None: the workbook agrees with this schedule.</p>'}
+    <div class="actions"><button class="btn" data-close>Cancel</button><button class="btn" id="inNew">New project instead…</button><button class="btn" id="inGo">Load</button></div>`;
+  const setAll=v=>card.querySelectorAll('input[type=radio][value='+v+']').forEach(r=>r.checked=true);if(card.querySelector('#cxKeep')){card.querySelector('#cxKeep').onclick=()=>setAll('keep');card.querySelector('#cxTake').onclick=()=>setAll('take')}
+  card.querySelector('#inNew').onclick=()=>openInputReview(D,fname,true);
+  card.querySelector('#inGo').onclick=()=>{diffs.forEach((x,i)=>{if(x.auto)return;const r=card.querySelector(`input[name=cx${i}]:checked`);x.take=!!r&&r.value==='take'});document.getElementById('mUpd').classList.remove('on');applyInput(D,fname,diffs,mp)};
+  document.getElementById('mUpd').classList.add('on')}
+function applyInput(D,fname,diffs,mp){let n=0;commit(()=>{const o=optOf(S),st=S.settings;
+  if(mp.haTake){o.ha=D.ha.slice();n++}if(mp.ifcTake){o.ifc=D.ifc.slice();n++}
+  for(const k in D.sys)if(D.sys[k]&&!o.sys[k])o.sys[k]=sysLabelFrom(D,k,(sysLabels(S)[k]||''));
+  for(const x of diffs){if(!x.take)continue;n++;
+    if(x.k==='part'){const p=S.parts[x.id];log('Input workbook','Part '+x.id,'Hours',p.hours,D.parts[x.id]);p.hours=D.parts[x.id]}
+    else if(x.k==='sys'){const lab=sysLabels(S)[x.id];const num=lab.split(' - ')[0];const nl=`${num} - ${D.sys[x.id]}`;for(const t of S.tags)if(sysKey(t.swbs)===x.id)t.swbs=nl;for(const r of S.rows)if(sysKey(r.swbs)===x.id){if(r.type==='System'&&r.name===r.swbs)r.name=nl;r.swbs=nl}o.sys[x.id]=nl;log('Input workbook','System '+num,'Name',lab,nl)}
+    else if(x.k==='tname'){const t=S.tags.find(q=>q.tag===x.id);log('Input workbook',x.id,'Tag name',t.name,x.new);t.name=x.new}
+    else if(x.k==='tpart'){const t=S.tags.find(q=>q.tag===x.id);if(!S.parts[x.new])S.parts[x.new]={pn:x.new,bHours:D.parts[x.new]??0,hours:D.parts[x.new]??0};log('Input workbook',x.id,'Part number',t.part,x.new);t.part=x.new}
+    else if(x.k==='tcrew'){const t=S.tags.find(q=>q.tag===x.id);const v=+x.new;log('Input workbook',x.id,'Technicians',t.crew||1,v);if(v>1)t.crew=v;else delete t.crew}
+    else if(x.k==='set'){const v=D.set[x.id];log('Input workbook','Settings',x.label.replace('Setting: ',''),x.old,x.new);st[x.id]=v;if(x.id==='techs')st.techs=Math.max(1,Math.round(v))}
+    else if(x.k==='ha'){o.ha=D.ha.slice();log('Input workbook','Higher assemblies','List',x.old,x.new)}
+    else if(x.k==='ifc'){o.ifc=D.ifc.slice();log('Input workbook','Interfaces','List',x.old,x.new)}}
+  for(const c of mp.newCal){S.cal.push(c)}if(mp.newCal.length){HOL=new Set(S.cal.map(c=>c.dn));n++}
+  let ti=S.tags.reduce((m,t)=>Math.max(m,+(t.tid.replace(/\D/g,''))||0),0);
+  for(const x of mp.newTags){const k=sysKey(x.sys);let r=S.rows.find(q=>q.type==='System'&&sysKey(q.swbs)===k);const lab=r?r.swbs:sysLabelFrom(D,k,x.sys);
+    if(!r){const id='R'+String(S.rows.reduce((m,q)=>Math.max(m,+(q.id.replace(/\D/g,''))||0),0)+1).padStart(2,'0');const s=nextWork(Math.max(S.settings.statusDate,S.settings.restart));r={id,name:lab,swbs:lab,type:'System',ms:'',bStart:s,bFinish:addWork(s,15),start:s,finish:addWork(s,15),comment:'Added from input workbook'};S.rows.push(r)}
+    const pn=x.pn||'(none)';if(!S.parts[pn])S.parts[pn]={pn,bHours:D.parts[pn]??0,hours:D.parts[pn]??0};
+    S.tags.push({tid:'T'+String(++ti).padStart(3,'0'),tag:x.tag,name:x.name,swbs:lab,phase:1,part:pn,row:r.id,bStatus:'Not Started',status:'Not Started',req:null,recv:null,inst:null,rev:null,fReq:null,fRecv:x.avail??null,fRev:null,oReq:null,oStart:null,oFinish:null,comment:'Added from input workbook',ist:null,pct:0,revPct:0,ah:null,...(x.crew>1?{crew:Math.round(x.crew)}:{})});n++}
+  log('Input workbook',fname,'Loaded',`${D.tabs.join(', ')}`,`${nS(mp.newTags.length,'new tag')}; ${diffs.filter(x=>x.take).length} differences taken`,'Statuses and actual dates unchanged')});
+  OPTRES=null;setView('opt');toast(n?'Input workbook loaded (Undo to go back)':'Nothing changed')}
+function setView(v){const b=document.querySelector(`.tab[data-v="${v}"]`);if(b)b.click()}
+function pickInput(inApp){const i=document.createElement('input');i.type='file';i.accept='.xlsx';i.onchange=async()=>{const f=i.files[0];if(!f)return;try{const sh=await readXlsx(await f.arrayBuffer());if(!isInputBook(sh)){toast('That isn’t an input workbook (it needs tabs like Items, Higher Assemblies or Interfaces)');return}const D=readInputBook(sh);openInputReview(D,f.name,!(inApp&&S))}catch(e){console.error(e);toast('Could not read that file: '+e.message)}};i.click()}
+/* template: only the tabs this schedule is missing, pre-filled; or every tab for a new project */
+function inputTemplate(inApp){const T='s',D='d',N='n';const sh=[];const has=inApp&&S;const rd=has?readiness(null):null;const miss=n=>!has||rd.find(r=>r.tab===n).st!=='have';
+  const rm=[['Install Path input workbook',has?`Pre-filled with what this schedule has, for the tabs it’s missing. Fill them in, then use Load input workbook on the Shortest path tab. Statuses and actual dates always stay as they are in the schedule.`:'Fill in the tabs, then open this file on Install Path’s start screen (Start from an input workbook). The same workbook works in Schedule Path. Headings must stay as they are; extra columns are ignored. Row 2 of each tab is an example: replace it.'],
+    ['Systems (first)','System number and System name. The number is what links everything: 428.04, 42804 and “428.04 - Navigation” all mean the same system. Optional when tags already carry their SWBS names.'],
+    ['Items','One row per tag: Tag, Name, System (number), Part number. Optional: Available from (delivery date: it can’t start before), Technicians (default 1; racks and consoles can take 2–3).'],
+    ['Parts','Part number and Hours (install hours for one of that part).'],
+    ['Higher Assemblies','One row per tag inside a rack or console: Higher assembly (the rack or console tag) and Tag inside. A system counts as installed once its own tags and every rack or console holding its equipment are installed. The rack or console has its own hours (on Items); what’s inside adds none.'],
+    ['Interfaces','System A and System B (numbers, or “number - name”). A pair listed both ways counts once. After = interfaces this one waits for, as system pairs: “431.10 / 428.04”, several with semicolons, or “431.10 / all” for every interface of 431.10.'],
+    ['Settings','Project name, Project start, Technicians, Hours a day, Installation deadline (optional), Project end (optional; not checked by Install Path), Default After (optional, e.g. 431.10 / all), Review team available.'],
+    ['Calendar','Non-working days: Date and Reason.'],
+    ['Teams','Used by Schedule Path only; Install Path ignores it.']];
+  sh.push({name:'Read Me',cols:[{h:'Tab',w:24,t:T},{h:'What to put in it',w:120,t:T}],rows:rm});
+  const labs=has?sysLabels(S):{};
+  if(miss('Systems')){const rows=has?Object.keys(labs).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).map(k=>{const l=labs[k];return[l.split(' - ')[0],l.includes(' - ')?l.split(' - ').slice(1).join(' - '):'']}):[['420.02','Navigation Lights (NAVL)']];sh.push({name:'Systems',cols:[{h:'System number',w:16,t:T},{h:'System name',w:48,t:T}],rows})}
+  if(miss('Items'))sh.push({name:'Items',cols:[{h:'Tag',w:16,t:T},{h:'Name',w:40,t:T},{h:'System',w:12,t:T},{h:'Part number',w:14,t:T},{h:'Available from',w:14,t:D},{h:'Technicians',w:11,t:N}],rows:[['420.02-E0024','Red Flashing Polar Stop Light No.1','420.02','ELC14156',null,null]]});
+  if(miss('Parts'))sh.push({name:'Parts',cols:[{h:'Part number',w:16,t:T},{h:'Hours',w:10,t:N}],rows:[['ELC14156',4]]});
+  if(miss('Higher Assemblies')){let rows=[['430.50-E0001','Core Network Rack #1','420.17-E9856']];if(has){const hs=S.rows.filter(r=>r.type!=='System').flatMap(r=>S.tags.filter(t=>t.row===r.id));rows=hs.map(t=>[t.tag,t.name,''])}
+    sh.push({name:'Higher Assemblies',cols:[{h:'Higher assembly',w:18,t:T},{h:'Name (for reference)',w:40,t:T},{h:'Tag inside',w:18,t:T}],rows})}
+  if(miss('Interfaces'))sh.push({name:'Interfaces',cols:[{h:'System A',w:44,t:T},{h:'System B',w:44,t:T},{h:'After',w:28,t:T}],rows:has?[]:[['420.03 - SearchLight (SRCHL)','420.05 - Differential Global Positioning System (DGPS)','']]});
+  if(miss('Settings'))sh.push({name:'Settings',cols:[{h:'Setting',w:26,t:T},{h:'Value',w:18}],rows:[['Project name','New project'],['Project start',dnToIso(nextWork(TODAY))],['Technicians',4],['Hours a day',8],['Installation deadline',''],['Project end',''],['Default After',''],['Review team available','']]});
+  if(miss('Calendar'))sh.push({name:'Calendar',cols:[{h:'Date',w:13,t:D},{h:'Reason',w:30,t:T}],rows:has?[]:[[nextWork(TODAY+30),'Site closed']]});
+  if(has)rm.push(['Tabs included',sh.slice(1).map(s=>s.name).join(', ')+(sh.length>1?'. ':'')+'The other tabs come from this schedule, so they aren’t needed.']);
+  dlBlob(writeXlsx(sh),`${has?S.settings.plan+' - ':''}Input workbook template${has?' (missing tabs)':''} - ${fileStamp()}.xlsx`).then(ok=>{if(ok!==false)toast('Template downloaded')})}
+
 (function init(){
   document.getElementById('rev').textContent=BUILD;document.getElementById('rev0').textContent=BUILD;
   try{const t=localStorage.getItem('installpath.theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}
@@ -1271,6 +1672,10 @@ function theme(t){if(t)document.documentElement.setAttribute('data-theme',t);try
     document.getElementById('resumeBtn').onclick=()=>{start(s.LOADED,s.FILENAME,s.S);setDirty(!!s.dirty)}}}catch(e){}
   document.getElementById('theme').onclick=()=>{const cur=document.documentElement.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');theme(cur==='dark'?'light':'dark')};
   document.getElementById('undo').onclick=undo;
+  document.getElementById('pickIn').onclick=()=>pickInput(false);document.getElementById('tplIn').onclick=()=>inputTemplate(false);
+  document.getElementById('schedM').onchange=e=>{const v=e.target.value==='lev'?'lev':'win';if(v===S.settings.sched)return;commit(()=>{log('Scheduling mode','Schedule','Mode',S.settings.sched==='lev'?'Levelled':'Windows',v==='lev'?'Levelled':'Windows');S.settings.sched=v});toast(v==='lev'?'Levelled: never more technicians than you have; tags wait their turn by priority':'Windows: each row’s install window, hours spread across it')};
+  for(const [id,k,nm] of[['dlDate','deadline','Installation deadline'],['peDate','projEnd','Project end']])document.getElementById(id).onchange=e=>{const d=e.target.value?isoToDn(e.target.value):null;if(d===(S.settings[k]??null))return;commit(()=>{log('Deadline',nm,'Date',dnToIso(S.settings[k])||'(blank)',dnToIso(d)||'(blank)');S.settings[k]=d})};
+  {const ob=document.getElementById('optBody');ob.addEventListener('click',optClick);ob.addEventListener('change',optChange)}
   document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();undo()}if(e.key==='Escape')document.querySelectorAll('.modal.on').forEach(m=>m.classList.remove('on'))});
   document.getElementById('reset').onclick=()=>document.getElementById('mReset').classList.add('on');
   document.getElementById('dl').onclick=()=>document.getElementById('mDl').classList.add('on');
@@ -1295,7 +1700,7 @@ function theme(t){if(t)document.documentElement.setAttribute('data-theme',t);try
   document.getElementById('dlGo').onclick=doDownload;
   document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-close]'))m.classList.remove('on')}));
   document.getElementById('rsPlan').onclick=()=>{document.getElementById('mReset').classList.remove('on');commit(()=>{for(const r of S.rows){r.start=r.bStart;r.finish=r.bFinish}for(const k in S.parts)S.parts[k].hours=S.parts[k].bHours;for(const k in S.milestones)S.milestones[k].date=S.milestones[k].base;S.settings.techs=S.settings.baseTechs;S.settings.hpd=S.settings.baseHpd;S.settings.revDur=S.settings.baseRevDur;for(const t of S.tags){t.fReq=t.fRecv=t.fRev=null}log('Reset','Plan','All dates, hours, deliveries and technicians','current','Baseline','status updates kept')});toast('Plan reset to the Baseline')};
-  document.getElementById('rsAll').onclick=()=>{document.getElementById('mReset').classList.remove('on');commit(()=>{const L=JSON.parse(JSON.stringify(LOADED));Object.assign(S,{settings:L.settings,milestones:L.milestones,rows:L.rows,tags:L.tags,parts:L.parts,changes:L.changes})});toast('Back to the file as loaded')};
+  document.getElementById('rsAll').onclick=()=>{document.getElementById('mReset').classList.remove('on');commit(()=>{const L=JSON.parse(JSON.stringify(LOADED));Object.assign(S,{settings:L.settings,milestones:L.milestones,rows:L.rows,tags:L.tags,parts:L.parts,changes:L.changes,opt:L.opt||{ha:[],ifc:[],sys:{},order:null}})});toast('Back to the file as loaded')};
   document.getElementById('techM').onclick=()=>{if(S.settings.techs<=1)return;commit(()=>{log('Scenario','Technicians','Count',S.settings.techs,S.settings.techs-1);S.settings.techs--})};
   document.getElementById('techP').onclick=()=>commit(()=>{log('Scenario','Technicians','Count',S.settings.techs,S.settings.techs+1);S.settings.techs++});
   document.getElementById('revDur').onchange=e=>{const t=String(e.target.value).trim();const v=Math.round(+t);if(t===''||!(v>=0&&v<=30))return refresh();if(v===S.settings.revDur)return;commit(()=>{log('Scenario','Engineer Review','Duration (working days)',S.settings.revDur,v);S.settings.revDur=v})};
